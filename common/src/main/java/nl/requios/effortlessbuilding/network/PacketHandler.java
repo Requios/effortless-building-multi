@@ -284,7 +284,7 @@ public class PacketHandler {
             }
         } else if (held.getItem() instanceof BucketItem bucketItem) {
             var fluid = ((BucketItemAccessor) bucketItem).effortlessbuilding$getFluid();
-            if (!fluid.isSame(Fluids.EMPTY)) {
+            if (fluid != Fluids.EMPTY) {
                 BlockState fluidState = fluid.defaultFluidState().createLegacyBlock();
                 int maxPlace = creative ? Integer.MAX_VALUE : 1;
                 for (var mapEntry : blockSet.validEntries()) {

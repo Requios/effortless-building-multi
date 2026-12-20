@@ -11,6 +11,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
@@ -28,6 +31,7 @@ import nl.requios.effortlessbuilding.utilities.KeyBindings;
 import nl.requios.effortlessbuilding.screen.ModifiersScreen;
 import nl.requios.effortlessbuilding.screen.RadialMenu;
 import nl.requios.effortlessbuilding.screen.RandomizerScreen;
+import nl.requios.effortlessbuilding.menu.RandomizerMenu;
 import nl.requios.effortlessbuilding.screen.RandomizerTooltipComponent;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.item.RandomizerTooltipData;
@@ -43,7 +47,8 @@ public class EffortlessBuildingClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientConfig.INSTANCE.load();
-        MenuScreens.register(ModMenus.RANDOMIZER, RandomizerScreen::new);
+        MenuScreens.ScreenConstructor<RandomizerMenu, RandomizerScreen> screen = RandomizerScreen::new;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.RANDOMIZER), screen);
         ClientTooltipComponentCallback.EVENT.register(data -> data instanceof RandomizerTooltipData randomizerData
                 ? new RandomizerTooltipComponent(randomizerData) : null);
 
@@ -60,7 +65,7 @@ public class EffortlessBuildingClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigS2CPacket.TYPE, (payload, context) ->
                 context.client().execute(() -> PacketHandler.handleSyncServerConfig(payload)));
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, HUD_ELEMENT_ID,
-                (graphics, deltaTracker) -> RenderHandler.onRenderGui(graphics));
+                RenderHandler::onRenderGui);
 
         // Register client-side handler for AE2 count sync
         ClientPlayNetworking.registerGlobalReceiver(SyncAE2CountS2CPacket.TYPE, (payload, context) ->

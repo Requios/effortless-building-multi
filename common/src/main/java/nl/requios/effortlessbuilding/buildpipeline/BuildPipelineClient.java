@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -166,23 +166,23 @@ public class BuildPipelineClient {
             CLIENT.processBlocks(blocks, player, action);
 
             if (blocks.firstPos != null && blocks.lastPos != null) {
-                SoundType soundType;
+                BlockSoundSet soundType;
                 if (action == BuildPipeline.BuildState.PLACING) {
                     var held = player.getMainHandItem();
                     BlockEntry firstEntry = blocks.get(blocks.firstPos);
                     if (firstEntry != null && firstEntry.blockState != null) {
-                        soundType = firstEntry.blockState.getSoundType();
+                        soundType = firstEntry.blockState.getSounds(mc.level);
                     } else {
                         soundType = held.getItem() instanceof BlockItem blockItem
-                                ? blockItem.getBlock().defaultBlockState().getSoundType()
-                                : SoundType.STONE;
+                                ? blockItem.getBlock().defaultBlockState().getSounds(mc.level)
+                                : net.minecraft.world.level.block.Blocks.STONE.defaultBlockState().getSounds(mc.level);
                     }
-                    mc.level.playLocalSound(blocks.firstPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                            soundType.getVolume(), soundType.getPitch(), false);
+                    soundType.placeSound().ifPresent(event -> mc.level.playLocalSound(blocks.firstPos, event.value(), SoundSource.BLOCKS,
+                            soundType.volume(), soundType.pitch(), false));
                 } else {
-                    soundType = mc.level.getBlockState(blocks.firstPos).getSoundType();
-                    mc.level.playLocalSound(blocks.firstPos, soundType.getBreakSound(), SoundSource.BLOCKS,
-                            soundType.getVolume(), soundType.getPitch(), false);
+                    soundType = mc.level.getBlockState(blocks.firstPos).getSounds(mc.level);
+                    soundType.breakSound().ifPresent(event -> mc.level.playLocalSound(blocks.firstPos, event.value(), SoundSource.BLOCKS,
+                            soundType.volume(), soundType.pitch(), false));
                 }
 
                 BlockPos intermediate = mode.instance.getIntermediatePos();
@@ -317,7 +317,7 @@ public class BuildPipelineClient {
                 heldItem = held.getItem();
             } else if (held.getItem() instanceof BucketItem bucketItem) {
                 var fluid = ((BucketItemAccessor) bucketItem).effortlessbuilding$getFluid();
-                if (!fluid.isSame(Fluids.EMPTY)) {
+                if (fluid != Fluids.EMPTY) {
                     heldItem = held.getItem();
                 }
             }
@@ -340,7 +340,7 @@ public class BuildPipelineClient {
     public static void cancelCurrentSequence() {
         if (buildState != null) {
             Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_OUT, 1f));
+                    SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_OUT, 1f, 0.25f));
         }
         BuildModes.CLIENT.getBuildMode().instance.initialize();
         buildState = null;

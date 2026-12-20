@@ -282,14 +282,16 @@ public class ServerConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fill(0, 0, this.width, this.height, 150 << 24);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
         // Render widgets (fields, toggles) via super
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         int left = (width - PANEL_W) / 2;
         int top = 20 - scrollOffset;
@@ -338,8 +340,8 @@ public class ServerConfigScreen extends Screen {
 
         // Bottom bar — drawn AFTER scissor is disabled so it's never clipped
         graphics.fill(0, height - BOTTOM_BAR_H, width, height, 0xFF000000);
-        saveBtn.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        cancelBtn.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        saveBtn.extractRenderState(graphics);
+        cancelBtn.extractRenderState(graphics);
 
         // Tooltips — render last so they appear on top of everything
         renderRowTooltips(graphics, mouseX, mouseY);

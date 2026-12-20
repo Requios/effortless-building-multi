@@ -80,7 +80,7 @@ public class BuildPipeline {
             return true;
         }
         if (stack.getItem() instanceof BucketItem) {
-            return !((BucketItemAccessor) stack.getItem()).effortlessbuilding$getFluid().isSame(Fluids.EMPTY);
+            return ((BucketItemAccessor) stack.getItem()).effortlessbuilding$getFluid() != Fluids.EMPTY;
         }
         // Tools that modify blocks on right-click (axe strips logs, shovel makes paths, hoe tills)
         if (isToolInteractionItem(stack)) return true;

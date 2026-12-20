@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.utilities.ItemUsageTracker;
@@ -88,14 +88,14 @@ public class RenderHandler {
 
         // Sound tick on preview size change.
         if (sequenceActive && positions.size() != lastPreviewSize) {
-            SoundType soundType = isBreaking
-                    ? mc.level.getBlockState(positions.getFirst()).getSoundType()
+            BlockSoundSet soundType = isBreaking
+                    ? mc.level.getBlockState(positions.getFirst()).getSounds(mc.level)
                     : (mc.player.getMainHandItem().getItem() instanceof BlockItem blockItem
-                            ? blockItem.getBlock().defaultBlockState().getSoundType()
-                            : SoundType.STONE);
-            var sound = isBreaking ? soundType.getBreakSound() : soundType.getPlaceSound();
-            mc.level.playLocalSound(positions.getFirst(), sound, SoundSource.BLOCKS,
-                    soundType.getVolume() * 0.25f, soundType.getPitch(), false);
+                            ? blockItem.getBlock().defaultBlockState().getSounds(mc.level)
+                            : net.minecraft.world.level.block.Blocks.STONE.defaultBlockState().getSounds(mc.level));
+            var sound = isBreaking ? soundType.breakSound() : soundType.placeSound();
+            sound.ifPresent(event -> mc.level.playLocalSound(positions.getFirst(), event.value(), SoundSource.BLOCKS,
+                    soundType.volume() * 0.25f, soundType.pitch(), false));
         }
         lastPreviewSize = positions.size();
 

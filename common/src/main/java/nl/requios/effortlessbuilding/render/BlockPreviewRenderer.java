@@ -122,7 +122,7 @@ public class BlockPreviewRenderer {
                 baseState = getPlacementState(blockItem, mc);
             } else if (held.getItem() instanceof BucketItem bucketItem) {
                 var fluid = ((BucketItemAccessor) bucketItem).effortlessbuilding$getFluid();
-                if (!fluid.isSame(Fluids.EMPTY)) {
+                if (fluid != Fluids.EMPTY) {
                     baseState = fluid.defaultFluidState().createLegacyBlock();
                 }
             }
