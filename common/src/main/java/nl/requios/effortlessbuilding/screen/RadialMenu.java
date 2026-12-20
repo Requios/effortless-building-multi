@@ -88,7 +88,8 @@ public class RadialMenu extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		final float partialTicks = graphics.partialTicks();
 		BuildModeEnum currentBuildMode = BuildModes.CLIENT.getBuildMode();
 
 		graphics.pose().pushMatrix();
@@ -109,10 +110,9 @@ public class RadialMenu extends Screen {
 		final double middleX = width / 2.0;
 		final double middleY = height / 2.0;
 
-		//Fix for high def (retina) displays: use custom mouse coordinates
-		//Borrowed from GameRenderer::updateCameraAndRender
-		int mouseXX = (int) (minecraft.mouseHandler.xpos() * (double) minecraft.getWindow().getGuiScaledWidth() / (double) minecraft.getWindow().getScreenWidth());
-		int mouseYY = (int) (minecraft.mouseHandler.ypos() * (double) minecraft.getWindow().getGuiScaledHeight() / (double) minecraft.getWindow().getScreenHeight());
+		// The extractor already supplies GUI-scaled coordinates.
+		int mouseXX = graphics.mouseX();
+		int mouseYY = graphics.mouseY();
 
 		final double mouseXCenter = mouseXX - middleX;
 		final double mouseYCenter = mouseYY - middleY;
@@ -379,7 +379,7 @@ public class RadialMenu extends Screen {
 							tooltip.add(Component.empty());
 						} else {
 							for (var line : font.getSplitter().splitLines(paragraph, 200, net.minecraft.network.chat.Style.EMPTY)) {
-								tooltip.add(Component.literal(line.getString()).withStyle(ChatFormatting.GRAY));
+								tooltip.add(Component.literal(line.getString(Integer.MAX_VALUE)).withStyle(ChatFormatting.GRAY));
 							}
 						}
 					}
@@ -484,7 +484,7 @@ public class RadialMenu extends Screen {
 	public static void playRadialMenuSound() {
 		final float volume = 0.1f;
 		if (volume >= 0.0001f) {
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, volume));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, volume, 0.25f));
 		}
 	}
 

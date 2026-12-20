@@ -59,11 +59,11 @@ public class RandomizerMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(playerInventory, column + row * 9 + 9,
-                        8 + column * 18, 68 + row * 18));
+                        8 + column * 18, 68 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(playerInventory, column, 8 + column * 18, 126));
+            addSlot(new Slot(playerInventory, column, 8 + column * 18, 126, Slot.Section.HOTBAR));
         }
     }
 
@@ -177,7 +177,7 @@ public class RandomizerMenu extends AbstractContainerMenu {
 
     private static final class GhostSlot extends Slot {
         private GhostSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

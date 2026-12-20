@@ -8,8 +8,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.resources.Identifier;
+import nl.requios.effortlessbuilding.menu.RandomizerMenu;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import nl.requios.effortlessbuilding.config.ClientConfig;
@@ -26,7 +30,6 @@ import nl.requios.effortlessbuilding.screen.RandomizerScreen;
 import nl.requios.effortlessbuilding.screen.RandomizerTooltipComponent;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.item.RandomizerTooltipData;
-import nl.requios.effortlessbuilding.menu.ModMenus;
 
 public class NeoForgeClientSetup {
 
@@ -44,8 +47,9 @@ public class NeoForgeClientSetup {
         }
 
         @SubscribeEvent
-        public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-            event.register(ModMenus.RANDOMIZER, RandomizerScreen::new);
+        public static void onRegisterMenuScreens(RegisterEvent event) {
+            MenuScreens.ScreenConstructor<RandomizerMenu, RandomizerScreen> screen = RandomizerScreen::new;
+            event.register(ClientRegistries.MENU_SCREEN, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "randomizer"), () -> screen);
         }
 
         @SubscribeEvent
@@ -121,7 +125,7 @@ public class NeoForgeClientSetup {
         }
 
         @SubscribeEvent
-        public static void onRenderGui(RenderGuiEvent.Post event) {
+        public static void onRenderGui(RenderHudEvent.Post event) {
             RenderHandler.onRenderGui(event.getGuiGraphics());
         }
 
