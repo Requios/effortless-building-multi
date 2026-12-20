@@ -2,7 +2,9 @@ package nl.requios.effortlessbuilding.screen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.modifier.ArrayModifier;
 import nl.requios.effortlessbuilding.modifier.IModifier;
@@ -44,20 +46,20 @@ public class ModifierSettingsPanel {
     public void renderLabels(GuiGraphics graphics, IModifier modifier, int sx, int sy) {
         if (modifier instanceof MirrorModifier) {
             int vecY = sy + ROW_GAP + VEC3_EXTRA_Y;
-            graphics.drawString(Minecraft.getInstance().font, "Axis", sx, sy + 3, 0xCCCCCC);
-            graphics.drawString(Minecraft.getInstance().font, "Position", sx, vecY + 4, 0xCCCCCC);
-            graphics.drawString(Minecraft.getInstance().font, "Size", sx, vecY + ROW_GAP + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.axis"), sx, sy + 3, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.position"), sx, vecY + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.size"), sx, vecY + ROW_GAP + 4, 0xCCCCCC);
             widgets.renderVec3Labels(graphics, sx, vecY);
         } else if (modifier instanceof ArrayModifier) {
             int vecY = sy + ROW_GAP + VEC3_EXTRA_Y;
-            graphics.drawString(Minecraft.getInstance().font, "Count", sx, sy + 4, 0xCCCCCC);
-            graphics.drawString(Minecraft.getInstance().font, "Offset", sx, vecY + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.count"), sx, sy + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.offset"), sx, vecY + 4, 0xCCCCCC);
             widgets.renderVec3Labels(graphics, sx, vecY);
         } else if (modifier instanceof RadialMirrorModifier) {
             int vecY = sy + ROW_GAP * 2 + VEC3_EXTRA_Y;
-            graphics.drawString(Minecraft.getInstance().font, "Slices", sx, sy + 4, 0xCCCCCC);
-            graphics.drawString(Minecraft.getInstance().font, "Position", sx, vecY + 4, 0xCCCCCC);
-            graphics.drawString(Minecraft.getInstance().font, "Size", sx, vecY + ROW_GAP + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.slices"), sx, sy + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.position"), sx, vecY + 4, 0xCCCCCC);
+            graphics.drawString(Minecraft.getInstance().font, Component.translatable("effortlessbuilding.modifier_settings.size"), sx, vecY + ROW_GAP + 4, 0xCCCCCC);
             widgets.renderVec3Labels(graphics, sx, vecY);
         }
     }
@@ -105,7 +107,7 @@ public class ModifierSettingsPanel {
     private void buildRadialWidgets(RadialMirrorModifier radial, int sx, int sy, int maxSize) {
         widgets.addIntField(sx, sy, String.valueOf(radial.slices),
                 v -> radial.slices = Math.clamp(v, 2, 32));
-        widgets.addCheckbox(sx, sy + ROW_GAP + 3, "Mirror slices", radial.mirrorSlices,
+        widgets.addCheckbox(sx, sy + ROW_GAP + 3, I18n.get("effortlessbuilding.modifier_settings.mirror_slices"), radial.mirrorSlices,
                 () -> { radial.mirrorSlices = !radial.mirrorSlices; rebuildWidgets.run(); });
 
         int vecY = sy + ROW_GAP * 2 + VEC3_EXTRA_Y;

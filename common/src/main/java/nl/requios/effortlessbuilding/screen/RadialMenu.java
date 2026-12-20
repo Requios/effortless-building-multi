@@ -341,7 +341,7 @@ public class RadialMenu extends Screen {
 			graphics.drawString(font, I18n.get(option.name), (int) (middleX + buttonDistance * scale - 9), (int) middleY - 37 + i * 39, optionTextColor, true);
 		}
 
-		String credits = "Effortless Building";
+		String credits = I18n.get("effortlessbuilding.watermark");
 		graphics.drawString(font, credits, width - font.width(credits) - 4, height - 10, watermarkTextColor, true);
 
 		// AE2 integration status (sanity check for the player)
