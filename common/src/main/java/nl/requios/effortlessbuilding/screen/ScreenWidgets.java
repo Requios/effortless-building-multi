@@ -69,7 +69,7 @@ public class ScreenWidgets {
             try { setter.accept(Integer.parseInt(s)); }
             catch (NumberFormatException ignored) {}
         });
-        field.setTooltip(Tooltip.create(Component.literal("Scroll to adjust")));
+        field.setTooltip(Tooltip.create(Component.translatable("effortlessbuilding.tooltip.scroll_to_adjust")));
 
         widgetAdder.accept(Button.builder(Component.literal("−"),
                         btn -> stepInt(field, setter, -1))
@@ -154,7 +154,7 @@ public class ScreenWidgets {
             try { setter.accept(Double.parseDouble(s)); }
             catch (NumberFormatException ignored) {}
         });
-        field.setTooltip(Tooltip.create(Component.literal("Scroll to adjust")));
+        field.setTooltip(Tooltip.create(Component.translatable("effortlessbuilding.tooltip.scroll_to_adjust")));
         widgetAdder.accept(field);
         doubleFields.add(new DoubleFieldEntry(field, setter));
     }
@@ -167,7 +167,7 @@ public class ScreenWidgets {
             try { setter.accept(Integer.parseInt(s)); }
             catch (NumberFormatException ignored) {}
         });
-        field.setTooltip(Tooltip.create(Component.literal("Scroll to adjust")));
+        field.setTooltip(Tooltip.create(Component.translatable("effortlessbuilding.tooltip.scroll_to_adjust")));
         widgetAdder.accept(field);
         intFields.add(new IntFieldEntry(field, setter));
     }
@@ -183,7 +183,7 @@ public class ScreenWidgets {
         widgetAdder.accept(Button.builder(Component.literal("\u2316"),
                         b -> action.run())
                 .bounds(btnX, y, FIELD_H, FIELD_H)
-                .tooltip(Tooltip.create(Component.literal("Set to player position")))
+                .tooltip(Tooltip.create(Component.translatable("effortlessbuilding.tooltip.set_to_player_position")))
                 .build());
     }
 

@@ -32,23 +32,20 @@ public class RenderHandler {
 
     private static int lastPreviewSize = 0;
 
-    private static final Component PLACING_TEXT = Component.literal("Left-click to ")
-            .withStyle(ChatFormatting.WHITE)
-            .append(Component.literal("cancel").withStyle(ChatFormatting.DARK_AQUA))
-            .append(Component.literal(", Right-click to ").withStyle(ChatFormatting.WHITE))
-            .append(Component.literal("place").withStyle(ChatFormatting.DARK_AQUA));
+    private static final Component PLACING_TEXT = Component.translatable("effortlessbuilding.feedback.placing",
+                    Component.translatable("effortlessbuilding.feedback.cancel").withStyle(ChatFormatting.DARK_AQUA),
+                    Component.translatable("effortlessbuilding.feedback.place").withStyle(ChatFormatting.DARK_AQUA))
+            .withStyle(ChatFormatting.WHITE);
 
-    private static final Component INTERACTING_TEXT = Component.literal("Left-click to ")
-            .withStyle(ChatFormatting.WHITE)
-            .append(Component.literal("cancel").withStyle(ChatFormatting.DARK_AQUA))
-            .append(Component.literal(", Right-click to ").withStyle(ChatFormatting.WHITE))
-            .append(Component.literal("interact").withStyle(ChatFormatting.DARK_AQUA));
+    private static final Component INTERACTING_TEXT = Component.translatable("effortlessbuilding.feedback.interacting",
+                    Component.translatable("effortlessbuilding.feedback.cancel").withStyle(ChatFormatting.DARK_AQUA),
+                    Component.translatable("effortlessbuilding.feedback.interact").withStyle(ChatFormatting.DARK_AQUA))
+            .withStyle(ChatFormatting.WHITE);
 
-    private static final Component BREAKING_TEXT = Component.literal("Left-click to ")
-            .withStyle(ChatFormatting.WHITE)
-            .append(Component.literal("break").withStyle(ChatFormatting.RED))
-            .append(Component.literal(", Right-click to ").withStyle(ChatFormatting.WHITE))
-            .append(Component.literal("cancel").withStyle(ChatFormatting.RED));
+    private static final Component BREAKING_TEXT = Component.translatable("effortlessbuilding.feedback.breaking",
+                    Component.translatable("effortlessbuilding.feedback.break").withStyle(ChatFormatting.RED),
+                    Component.translatable("effortlessbuilding.feedback.cancel").withStyle(ChatFormatting.RED))
+            .withStyle(ChatFormatting.WHITE);
 
     // =========================================================================
     // World rendering entry point (called from loader hooks)

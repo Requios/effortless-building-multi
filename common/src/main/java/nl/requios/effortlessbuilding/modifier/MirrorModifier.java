@@ -30,7 +30,7 @@ public class MirrorModifier extends AbstractModifier {
 
     @Override
     public Component getDisplayName() {
-        return Component.literal("Mirror");
+        return Component.translatable("effortlessbuilding.modifier.mirror");
     }
 
 

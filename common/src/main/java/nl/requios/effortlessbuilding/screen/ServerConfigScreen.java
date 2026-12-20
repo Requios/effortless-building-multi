@@ -127,15 +127,15 @@ public class ServerConfigScreen extends Screen {
 
         // Booleans — same fieldX and fieldW as int fields
         var btnAllowBreaking = addRenderableWidget(Button.builder(
-                Component.literal(onOff(survAllowBreaking)),
-                btn -> { survAllowBreaking = !survAllowBreaking; btn.setMessage(Component.literal(onOff(survAllowBreaking))); })
+                onOff(survAllowBreaking),
+                btn -> { survAllowBreaking = !survAllowBreaking; btn.setMessage(onOff(survAllowBreaking)); })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnAllowBreaking);
         y += ROW_H;
 
         var btnOnlyPlaced = addRenderableWidget(Button.builder(
-                Component.literal(onOff(survOnlyPlacedBlocks)),
-                btn -> { survOnlyPlacedBlocks = !survOnlyPlacedBlocks; btn.setMessage(Component.literal(onOff(survOnlyPlacedBlocks))); })
+                onOff(survOnlyPlacedBlocks),
+                btn -> { survOnlyPlacedBlocks = !survOnlyPlacedBlocks; btn.setMessage(onOff(survOnlyPlacedBlocks)); })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnOnlyPlaced);
         y += ROW_H;
@@ -148,15 +148,15 @@ public class ServerConfigScreen extends Screen {
         y += ROW_H;
 
         var btnRequireTools = addRenderableWidget(Button.builder(
-                Component.literal(onOff(survRequireTools)),
-                btn -> { survRequireTools = !survRequireTools; btn.setMessage(Component.literal(onOff(survRequireTools))); })
+                onOff(survRequireTools),
+                btn -> { survRequireTools = !survRequireTools; btn.setMessage(onOff(survRequireTools)); })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnRequireTools);
         y += ROW_H;
 
         var btnUseDurability = addRenderableWidget(Button.builder(
-                Component.literal(onOff(survUseDurability)),
-                btn -> { survUseDurability = !survUseDurability; btn.setMessage(Component.literal(onOff(survUseDurability))); })
+                onOff(survUseDurability),
+                btn -> { survUseDurability = !survUseDurability; btn.setMessage(onOff(survUseDurability)); })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnUseDurability);
         y += ROW_H;
@@ -176,15 +176,15 @@ public class ServerConfigScreen extends Screen {
         y += SECTION_GAP;
 
         var btnWelcomeMessage = addRenderableWidget(Button.builder(
-                        Component.literal(onOff(showWelcomeMessage)),
-                        btn -> { showWelcomeMessage = !showWelcomeMessage; btn.setMessage(Component.literal(onOff(showWelcomeMessage))); })
+                        onOff(showWelcomeMessage),
+                        btn -> { showWelcomeMessage = !showWelcomeMessage; btn.setMessage(onOff(showWelcomeMessage)); })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnWelcomeMessage);
         y += ROW_H;
 
         var btnBuildModeHint = addRenderableWidget(Button.builder(
-                        Component.literal(onOff(showBuildModeHint)),
-                        btn -> { showBuildModeHint = !showBuildModeHint; btn.setMessage(Component.literal(onOff(showBuildModeHint))); })
+                        onOff(showBuildModeHint),
+                        btn -> { showBuildModeHint = !showBuildModeHint; btn.setMessage(onOff(showBuildModeHint)); })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnBuildModeHint);
         y += ROW_H;
@@ -429,7 +429,9 @@ public class ServerConfigScreen extends Screen {
         return false;
     }
 
-    private static String onOff(boolean value) { return value ? "ON" : "OFF"; }
+    private static Component onOff(boolean value) {
+        return Component.translatable(value ? "effortlessbuilding.config.on" : "effortlessbuilding.config.off");
+    }
 
     private static String formatFloat(float v) {
         return v == (int) v ? String.valueOf((int) v) : String.valueOf(v);

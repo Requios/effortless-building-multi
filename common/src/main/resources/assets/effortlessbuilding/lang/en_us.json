@@ -12,6 +12,12 @@
   "effortlessbuilding.screen.randomizer": "Randomizer Tool",
   "effortlessbuilding.screen.randomizer.ratio.tooltip": "Ratio. Scroll to change.",
 
+  "effortlessbuilding.screen.modifiers": "Modifiers",
+  "effortlessbuilding.screen.modifiers.settings": "Settings",
+  "effortlessbuilding.screen.modifiers.settings_title": "%s Settings",
+  "effortlessbuilding.screen.modifiers.empty": "Add a modifier below.",
+  "effortlessbuilding.screen.modifiers.select": "Select a modifier",
+
   "item.effortlessbuilding.randomizer_tool": "Randomizer Tool",
   "item.effortlessbuilding.randomizer_tool.when_in_hand": "When in Hand:",
   "item.effortlessbuilding.randomizer_tool.right_click": "Rightclick",
@@ -105,6 +111,34 @@
   "effortlessbuilding.message.welcome_message": "Thank you for using Effortless Building! To get started, hold %s to open the build menu.",
   "effortlessbuilding.message.build_mode_hint": "You have activated a build mode! With a block in hand, right-click to pick the starting position. Aim somewhere else, then right-click again to build the shape. To deactivate, hold %s and select Disable.",
 
+  "effortlessbuilding.watermark": "Effortless Building",
+
+  "effortlessbuilding.modifier.mirror": "Mirror",
+  "effortlessbuilding.modifier.array": "Array",
+  "effortlessbuilding.modifier.radial_mirror": "Radial Mirror",
+
+  "effortlessbuilding.modifier_settings.axis": "Axis",
+  "effortlessbuilding.modifier_settings.position": "Position",
+  "effortlessbuilding.modifier_settings.size": "Size",
+  "effortlessbuilding.modifier_settings.count": "Count",
+  "effortlessbuilding.modifier_settings.offset": "Offset",
+  "effortlessbuilding.modifier_settings.slices": "Slices",
+  "effortlessbuilding.modifier_settings.mirror_slices": "Mirror slices",
+
+  "effortlessbuilding.tooltip.scroll_to_adjust": "Scroll to adjust",
+  "effortlessbuilding.tooltip.set_to_player_position": "Set to player position",
+
+  "effortlessbuilding.feedback.placing": "Left-click to cancel, Right-click to place",
+  "effortlessbuilding.feedback.interacting": "Left-click to cancel, Right-click to interact",
+  "effortlessbuilding.feedback.breaking": "Left-click to break, Right-click to cancel",
+  "effortlessbuilding.feedback.cancel": "cancel",
+  "effortlessbuilding.feedback.place": "place",
+  "effortlessbuilding.feedback.interact": "interact",
+  "effortlessbuilding.feedback.break": "break",
+
+  "effortlessbuilding.config.on": "ON",
+  "effortlessbuilding.config.off": "OFF",
+
   "effortlessbuilding.config.section_survival": "Survival",
   "effortlessbuilding.config.section_creative": "Creative",
   "effortlessbuilding.config.reach": "Reach",
@@ -141,5 +175,9 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Maximum number of block models rendered in the preview.\nLower values improve performance with large shapes.\nOutlines are always drawn for all blocks.",
   "effortlessbuilding.config.protect_tile_entities": "Protect Tile Entities",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "If on, blocks that hold data such as chests, furnaces, and hoppers cannot be replaced or broken.",
-  "effortlessbuilding.button.save": "Save"
+  "effortlessbuilding.button.save": "Save",
+  "effortlessbuilding.button.close": "Close",
+  "effortlessbuilding.button.add_mirror": "+ Mirror",
+  "effortlessbuilding.button.add_array": "+ Array",
+  "effortlessbuilding.button.add_radial": "+ Radial"
 }
