@@ -31,7 +31,7 @@ public class RadialMirrorModifier extends AbstractModifier {
 
     @Override
     public Component getDisplayName() {
-        return Component.literal("Radial Mirror");
+        return Component.translatable("effortlessbuilding.modifier.radial_mirror");
     }
 
 

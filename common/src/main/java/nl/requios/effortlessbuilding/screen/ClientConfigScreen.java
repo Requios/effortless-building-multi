@@ -103,10 +103,10 @@ public class ClientConfigScreen extends Screen {
         // Row 4: Protect tile entities (toggle)
         rowY += ROW_H;
         addRenderableWidget(Button.builder(
-                        Component.literal(onOff(protectTileEntities)),
+                        onOff(protectTileEntities),
                         btn -> {
                             protectTileEntities = !protectTileEntities;
-                            btn.setMessage(Component.literal(onOff(protectTileEntities)));
+                            btn.setMessage(onOff(protectTileEntities));
                         })
                 .bounds(fieldX, rowY, FIELD_W, FIELD_H).build());
 
@@ -226,8 +226,8 @@ public class ClientConfigScreen extends Screen {
     // Helpers
     // =========================================================================
 
-    private static String onOff(boolean value) {
-        return value ? "ON" : "OFF";
+    private static Component onOff(boolean value) {
+        return Component.translatable(value ? "effortlessbuilding.config.on" : "effortlessbuilding.config.off");
     }
 
     @Override

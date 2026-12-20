@@ -12,6 +12,12 @@
   "effortlessbuilding.screen.randomizer": "随机工具",
   "effortlessbuilding.screen.randomizer.ratio.tooltip": "权重：滚动鼠标滚轮可更改选中此槽位的概率。",
 
+  "effortlessbuilding.screen.modifiers": "修饰器",
+  "effortlessbuilding.screen.modifiers.settings": "设置",
+  "effortlessbuilding.screen.modifiers.settings_title": "%s设置",
+  "effortlessbuilding.screen.modifiers.empty": "在下方添加修饰器。",
+  "effortlessbuilding.screen.modifiers.select": "选择一个修饰器",
+
   "item.effortlessbuilding.randomizer_tool": "随机工具",
   "item.effortlessbuilding.randomizer_tool.when_in_hand": "手持时：",
   "item.effortlessbuilding.randomizer_tool.right_click": "右键单击",
@@ -105,6 +111,34 @@
   "effortlessbuilding.message.welcome_message": "感谢使用 Effortless Building！要开始，请按住 %s 打开建造菜单。",
   "effortlessbuilding.message.build_mode_hint": "你已启用一种建造模式！手持方块时，右键单击以选择起始位置。瞄准其他位置后，再次右键单击以建造形状。要停用它，请按住 %s 并选择“禁用”。",
 
+  "effortlessbuilding.watermark": "轻松建造",
+
+  "effortlessbuilding.modifier.mirror": "镜像",
+  "effortlessbuilding.modifier.array": "阵列",
+  "effortlessbuilding.modifier.radial_mirror": "径向镜像",
+
+  "effortlessbuilding.modifier_settings.axis": "轴",
+  "effortlessbuilding.modifier_settings.position": "位置",
+  "effortlessbuilding.modifier_settings.size": "尺寸",
+  "effortlessbuilding.modifier_settings.count": "数量",
+  "effortlessbuilding.modifier_settings.offset": "偏移",
+  "effortlessbuilding.modifier_settings.slices": "切片数",
+  "effortlessbuilding.modifier_settings.mirror_slices": "镜像切片",
+
+  "effortlessbuilding.tooltip.scroll_to_adjust": "滚动以调整",
+  "effortlessbuilding.tooltip.set_to_player_position": "设为玩家位置",
+
+  "effortlessbuilding.feedback.placing": "左键点击取消，右键点击放置",
+  "effortlessbuilding.feedback.interacting": "左键点击取消，右键点击交互",
+  "effortlessbuilding.feedback.breaking": "左键点击破坏，右键点击取消",
+  "effortlessbuilding.feedback.cancel": "取消",
+  "effortlessbuilding.feedback.place": "放置",
+  "effortlessbuilding.feedback.interact": "交互",
+  "effortlessbuilding.feedback.break": "破坏",
+
+  "effortlessbuilding.config.on": "开",
+  "effortlessbuilding.config.off": "关",
+
   "effortlessbuilding.config.section_survival": "生存模式",
   "effortlessbuilding.config.section_creative": "创造模式",
   "effortlessbuilding.config.reach": "建造距离",
@@ -141,5 +175,9 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "预览中渲染的最大方块模型数量。\n数值越低，大型形状的性能越好。\n所有方块的轮廓线始终显示。",
   "effortlessbuilding.config.protect_tile_entities": "保护方块实体",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "开启后，包含数据的方块（如箱子、熔炉、漏斗）不可被替换或破坏。",
-  "effortlessbuilding.button.save": "保存"
+  "effortlessbuilding.button.save": "保存",
+  "effortlessbuilding.button.close": "关闭",
+  "effortlessbuilding.button.add_mirror": "+ 镜像",
+  "effortlessbuilding.button.add_array": "+ 阵列",
+  "effortlessbuilding.button.add_radial": "+ 径向镜像"
 }
