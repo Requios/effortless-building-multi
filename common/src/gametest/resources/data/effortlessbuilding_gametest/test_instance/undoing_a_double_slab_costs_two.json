@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuilding_gametest:undoing_a_double_slab_costs_two",
+  "environment": "minecraft:default",
+  "structure": "effortlessbuilding_gametest:empty",
+  "max_ticks": 100
+}

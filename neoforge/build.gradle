@@ -17,6 +17,16 @@ dependencies {
 //    runtimeOnly("org.appliedenergistics:appliedenergistics2:${ae2_version}")
 }
 
+
+sourceSets {
+    gametest {
+        java.srcDir project(':common').file('src/gametest/java')
+        resources.srcDir project(':common').file('src/gametest/resources')
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists
@@ -24,8 +34,17 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        effortlessbuilding_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
     runs {
         configureEach {
+            loadedMods = [mods.named(mod_id).get()]
             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
             ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
         }
@@ -45,10 +64,13 @@ neoForge {
             this.file('runs/server').createParentDirectories()
             gameDirectory = this.mkdir(this.file('runs/server'))
         }
-    }
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
+        // In-game tests, shared with the other loaders. Run with: gradlew :neoforge:runGameTestServer
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = layout.buildDirectory.dir('gametest').get()
+            systemProperty('neoforge.enabledGameTestNamespaces', 'effortlessbuilding_gametest')
+            loadedMods = [mods.named(mod_id).get(), mods.named('effortlessbuilding_gametest').get()]
         }
     }
 }

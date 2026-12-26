@@ -21,7 +21,7 @@ import nl.requios.effortlessbuilding.utilities.*;
  *   <li>Breaking disabled — all entries marked if breaking is disallowed (survival, breaking only)</li>
  *   <li>Protected tile entities — tile entities the player wants protected</li>
  *   <li>Only-placed-blocks — positions not tracked by {@link PlacedBlockTracker}</li>
- *   <li>Max hardness — blocks exceeding {@code survivalMaxHardness}</li>
+ *   <li>Max hardness — unbreakable blocks and blocks exceeding {@code survivalMaxHardness}</li>
  *   <li>Require tools — blocks that need a tool the player doesn't have</li>
  * </ol>
  *
@@ -123,13 +123,12 @@ public class ConstraintSystem implements IBuildSystem {
                 continue;
             }
 
-            // Max hardness check
-            if (ServerConfig.INSTANCE.survivalMaxHardness >= 0) {
-                float hardness = state.getDestroySpeed(level, pos);
-                if (hardness > ServerConfig.INSTANCE.survivalMaxHardness) {
-                    entry.markRejected(BlockStatus.TOO_HARD);
-                    continue;
-                }
+            // Hardness check. A negative hardness means unbreakable (bedrock, barriers, portals frames).
+            float hardness = state.getDestroySpeed(level, pos);
+            float maxHardness = ServerConfig.INSTANCE.survivalMaxHardness;
+            if (hardness < 0 || maxHardness >= 0 && hardness > maxHardness) {
+                entry.markRejected(BlockStatus.TOO_HARD);
+                continue;
             }
 
             // Require tools check
