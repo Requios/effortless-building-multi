@@ -3,6 +3,7 @@ package nl.requios.effortlessbuilding.utilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import nl.requios.effortlessbuilding.compat.ae2.AE2Integration;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.QueryAE2CountC2SPacket;
@@ -102,6 +103,15 @@ public class ItemUsageTracker {
         int have = InventoryHelper.findTotalItemsInInventory(player, heldItem);
         inInventory.put(heldItem, have);
 
+        // A held stack with its own data is only ever placed from that stack (see PacketHandler).
+        ItemStack held = player.getMainHandItem();
+        if (held.is(heldItem) && !held.getComponentsPatch().isEmpty()) {
+            have = held.getCount();
+            inInventory.put(heldItem, have);
+            markMissing(player, heldItem, positions, have);
+            return;
+        }
+
         // Check AE2 network for additional items
         int networkCount = AE2Integration.countOnNetwork(player, heldItem);
         boolean hasLinkedTerminal = AE2Integration.hasLinkedTerminal(player);
@@ -131,6 +141,11 @@ public class ItemUsageTracker {
         int totalAvailable = (int) Math.min(Integer.MAX_VALUE,
                 (long) have + fromNetwork.getOrDefault(heldItem, 0));
 
+        markMissing(player, heldItem, positions, totalAvailable);
+    }
+
+    private void markMissing(Player player, Item heldItem, List<BlockPos> positions, int totalAvailable) {
+        int count = positions.size();
         int canPlace = Math.min(count, totalAvailable);
         placed.put(heldItem, canPlace);
 
