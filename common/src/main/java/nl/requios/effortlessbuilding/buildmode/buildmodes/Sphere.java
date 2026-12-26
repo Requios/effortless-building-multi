@@ -79,13 +79,19 @@ public class Sphere extends ThreeClicksBuildMode {
 		return Mth.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1) + (z2 - z1) * (z2 - z1));
 	}
 
+	/** Distance from the centre to the surface of the ellipsoid, in the direction of the given block. */
 	public static float calculateSpheroidRadius(float centerX, float centerY, float centerZ, float radiusX, float radiusY, float radiusZ, int x, int y, int z) {
-		//Twice ellipse radius
-		float radiusXZ = Circle.calculateEllipseRadius(centerX, centerZ, radiusX, radiusZ, x, z);
+		float distance = distance(x, y, z, centerX, centerY, centerZ);
+		if (distance == 0f) return Math.min(radiusX, Math.min(radiusY, radiusZ));
 
-		//TODO project x to plane
+		// A point lies on the surface when (dx/rx)^2 + (dy/ry)^2 + (dz/rz)^2 = 1.
+		float scale = Mth.sqrt(square(x - centerX, radiusX) + square(y - centerY, radiusY) + square(z - centerZ, radiusZ));
+		return distance / scale;
+	}
 
-		return Circle.calculateEllipseRadius(centerX, centerY, radiusXZ, radiusY, x, y);
+	private static float square(float offset, float radius) {
+		if (offset == 0f) return 0f;
+		return (offset / radius) * (offset / radius);
 	}
 
 	@Override

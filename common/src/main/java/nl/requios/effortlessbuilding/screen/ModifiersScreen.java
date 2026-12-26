@@ -38,7 +38,7 @@ public class ModifiersScreen extends Screen {
     private ModifierSettingsPanel settingsPanel;
 
     public ModifiersScreen() {
-        super(Component.literal("Modifiers"));
+        super(Component.translatable("effortlessbuilding.screen.modifiers"));
     }
 
     // =========================================================================
@@ -62,7 +62,7 @@ public class ModifiersScreen extends Screen {
             settingsPanel.buildWidgets(filteredModifiers.get(selectedIndex), sx, sy);
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Close"), btn -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("effortlessbuilding.button.close"), btn -> onClose())
                 .bounds(px + PANEL_W - 74, py + PANEL_H - 22, 70, 16)
                 .build());
     }
@@ -134,7 +134,7 @@ public class ModifiersScreen extends Screen {
 
         // Add buttons
         int addY = py + PANEL_H - 22;
-        addRenderableWidget(Button.builder(Component.literal("+ Mirror"), btn -> {
+        addRenderableWidget(Button.builder(Component.translatable("effortlessbuilding.button.add_mirror"), btn -> {
             MirrorModifier mirror = new MirrorModifier();
             var pos = playerBlockPos();
             mirror.originX = pos.getX(); mirror.originY = pos.getY(); mirror.originZ = pos.getZ();
@@ -145,7 +145,7 @@ public class ModifiersScreen extends Screen {
             rebuildWidgets();
         }).bounds(px + 4, addY, 58, 16).build());
 
-        addRenderableWidget(Button.builder(Component.literal("+ Array"), btn -> {
+        addRenderableWidget(Button.builder(Component.translatable("effortlessbuilding.button.add_array"), btn -> {
             ArrayModifier array = new ArrayModifier();
             array.setDimension(currentDimension());
             ModifierSystem.CLIENT.addModifier(array);
@@ -154,7 +154,7 @@ public class ModifiersScreen extends Screen {
             rebuildWidgets();
         }).bounds(px + 66, addY, 52, 16).build());
 
-        addRenderableWidget(Button.builder(Component.literal("+ Radial"), btn -> {
+        addRenderableWidget(Button.builder(Component.translatable("effortlessbuilding.button.add_radial"), btn -> {
             RadialMirrorModifier radial = new RadialMirrorModifier();
             var pos = playerBlockPos();
             radial.originX = pos.getX(); radial.originY = pos.getY(); radial.originZ = pos.getZ();
@@ -218,17 +218,17 @@ public class ModifiersScreen extends Screen {
         graphics.fill(divX, py + 2, divX + 1, py + PANEL_H - 2, 0xFF555555);
 
         // Headers
-        graphics.drawString(font, "Modifiers", px + 5, py + 8, 0xFFFFFF);
-        String settingsHeader = (selectedIndex >= 0 && selectedIndex < filteredModifiers.size())
-                ? filteredModifiers.get(selectedIndex).getDisplayName().getString() + " Settings"
-                : "Settings";
+        graphics.drawString(font, Component.translatable("effortlessbuilding.screen.modifiers"), px + 5, py + 8, 0xFFFFFF);
+        Component settingsHeader = (selectedIndex >= 0 && selectedIndex < filteredModifiers.size())
+                ? Component.translatable("effortlessbuilding.screen.modifiers.settings_title", filteredModifiers.get(selectedIndex).getDisplayName())
+                : Component.translatable("effortlessbuilding.screen.modifiers.settings");
         graphics.drawString(font, settingsHeader, divX + 5, py + 8, 0xFFFFFF);
 
         // List rows
         int lx = px + 4;
         int rowBase = py + 24;
         if (filteredModifiers.isEmpty()) {
-            graphics.drawString(font, "Add a modifier below.", lx + 2, rowBase + 7, 0x888888);
+            graphics.drawString(font, Component.translatable("effortlessbuilding.screen.modifiers.empty"), lx + 2, rowBase + 7, 0x888888);
         } else {
             for (int i = 0; i < filteredModifiers.size(); i++) {
                 int ry = rowBase + i * ROW_H;
@@ -249,7 +249,7 @@ public class ModifiersScreen extends Screen {
             int sy = py + 24;
             settingsPanel.renderLabels(graphics, filteredModifiers.get(selectedIndex), sx, sy);
         } else if (!filteredModifiers.isEmpty()) {
-            graphics.drawString(font, "Select a modifier", divX + 6, py + 32, 0x888888);
+            graphics.drawString(font, Component.translatable("effortlessbuilding.screen.modifiers.select"), divX + 6, py + 32, 0x888888);
         }
     }
 

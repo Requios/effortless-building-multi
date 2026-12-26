@@ -2,6 +2,7 @@ package nl.requios.effortlessbuilding.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import nl.requios.effortlessbuilding.mixin.BucketItemAccessor;
@@ -34,6 +34,7 @@ import nl.requios.effortlessbuilding.modifier.ModifierSystem;
 import nl.requios.effortlessbuilding.platform.Services;
 import nl.requios.effortlessbuilding.utilities.BlockEntry;
 import nl.requios.effortlessbuilding.utilities.BlockSet;
+import nl.requios.effortlessbuilding.utilities.BlockUtilities;
 import nl.requios.effortlessbuilding.utilities.InventoryHelper;
 import nl.requios.effortlessbuilding.compat.ae2.AE2Integration;
 import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
@@ -117,6 +118,7 @@ public class PacketHandler {
      * Called on the server when a {@link PlaceBuildModePacket} is received.
      */
     public static void handlePlaceBuildMode(PlaceBuildModePacket packet, ServerPlayer player) {
+        if (!player.mayBuild()) return; // adventure and spectator mode
         ServerLevel level = player.serverLevel();
 
         // Run the full server pipeline: BuildMode → Modifiers → Constraints
@@ -174,19 +176,6 @@ public class PacketHandler {
                 if (!BuildSettings.canPlaceAt(level, pos, replaceMode, offHand)) continue;
 
                 BlockState oldState = level.getBlockState(pos);
-                if (!creative && !oldState.canBeReplaced()) {
-                    ItemStack toolForDrops = ServerConfig.INSTANCE.survivalRequireTools
-                            ? InventoryHelper.findCorrectTool(player, oldState)
-                            : player.getMainHandItem();
-                    var drops = Block.getDrops(oldState, level, pos, level.getBlockEntity(pos), player, toolForDrops);
-                    for (ItemStack drop : drops) {
-                        InventoryHelper.giveOrDropItems(player, drop.getItem(), drop.getCount());
-                    }
-                    if (ServerConfig.INSTANCE.survivalUseDurability) {
-                        InventoryHelper.damageCorrectTool(player, oldState);
-                    }
-                }
-
                 ItemStack placementStack = new ItemStack(entry.item);
                 Vec3 localHit = new Vec3(packet.hitLocation().x, pos.getY() + yFrac, packet.hitLocation().z);
                 BlockHitResult serverHit = new BlockHitResult(localHit, packet.hitFace(), pos, false);
@@ -195,7 +184,7 @@ public class PacketHandler {
                 BlockState state = blockItem.getBlock().getStateForPlacement(ctx);
                 if (state == null) state = blockItem.getBlock().defaultBlockState();
                 state = entry.applyTransforms(state);
-                level.setBlock(pos, state, 3);
+                if (!placeBlock(level, player, pos, oldState, state, packet.hitFace())) continue;
                 undoChanges.put(pos.immutable(), new UndoManager.BlockChange(oldState, state));
                 used.merge(entry.item, 1, Integer::sum);
                 placed++;
@@ -240,21 +229,6 @@ public class PacketHandler {
                 if (BuildSettings.canPlaceAt(level, pos, replaceMode, offHand)) {
                     BlockState oldState = level.getBlockState(pos);
 
-                    // Survival: give drops and damage tools for displaced non-replaceable blocks
-                    if (!creative && !oldState.canBeReplaced()) {
-                        ItemStack toolForDrops = ServerConfig.INSTANCE.survivalRequireTools
-                                ? InventoryHelper.findCorrectTool(player, oldState)
-                                : player.getMainHandItem();
-                        var drops = Block.getDrops(oldState, level, pos, level.getBlockEntity(pos),
-                                player, toolForDrops);
-                        for (ItemStack drop : drops) {
-                            InventoryHelper.giveOrDropItems(player, drop.getItem(), drop.getCount());
-                        }
-                        if (ServerConfig.INSTANCE.survivalUseDurability) {
-                            InventoryHelper.damageCorrectTool(player, oldState);
-                        }
-                    }
-
                     Vec3 localHit = new Vec3(packet.hitLocation().x, pos.getY() + yFrac, packet.hitLocation().z);
                     BlockHitResult serverHit = new BlockHitResult(localHit, packet.hitFace(), pos, false);
                     BlockPlaceContext ctx = new OpenBlockPlaceContext(level, player, InteractionHand.MAIN_HAND, held, serverHit);
@@ -264,8 +238,8 @@ public class PacketHandler {
                     if (entry != null) {
                         state = entry.applyTransforms(state);
                     }
-                    level.setBlock(pos, state, 3);
-                    transferBlockItemData(level, player, pos, held);
+                    if (!placeBlock(level, player, pos, oldState, state, packet.hitFace())) continue;
+                    BlockUtilities.transferBlockItemData(level, player, pos, held);
                     undoChanges.put(pos.immutable(), new UndoManager.BlockChange(oldState, state));
                     placed++;
                 }
@@ -292,22 +266,7 @@ public class PacketHandler {
                     if (BuildSettings.canPlaceAt(level, pos, replaceMode, offHand)) {
                         BlockState oldState = level.getBlockState(pos);
 
-                        // Survival: give drops and damage tools for displaced non-replaceable blocks
-                        if (!creative && !oldState.canBeReplaced()) {
-                            ItemStack toolForDrops = ServerConfig.INSTANCE.survivalRequireTools
-                                    ? InventoryHelper.findCorrectTool(player, oldState)
-                                    : player.getMainHandItem();
-                            var drops = Block.getDrops(oldState, level, pos, level.getBlockEntity(pos),
-                                    player, toolForDrops);
-                            for (ItemStack drop : drops) {
-                                InventoryHelper.giveOrDropItems(player, drop.getItem(), drop.getCount());
-                            }
-                            if (ServerConfig.INSTANCE.survivalUseDurability) {
-                                InventoryHelper.damageCorrectTool(player, oldState);
-                            }
-                        }
-
-                        level.setBlock(pos, fluidState, 3);
+                        if (!placeBlock(level, player, pos, oldState, fluidState, packet.hitFace())) continue;
                         undoChanges.put(pos.immutable(), new UndoManager.BlockChange(oldState, fluidState));
                         placed++;
                     }
@@ -323,6 +282,7 @@ public class PacketHandler {
             net.minecraft.world.level.Level worldLevel = level;
             for (var mapEntry : blockSet.validEntries()) {
                 BlockPos pos = mapEntry.getKey();
+                if (!level.mayInteract(player, pos)) continue;
                 BlockState oldState = level.getBlockState(pos);
 
                 Vec3 localHit = new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
@@ -332,7 +292,7 @@ public class PacketHandler {
                 if (result.consumesAction()) {
                     BlockState newState = level.getBlockState(pos);
                     if (!oldState.equals(newState)) {
-                        undoChanges.put(pos.immutable(), new UndoManager.BlockChange(oldState, newState));
+                        undoChanges.put(pos.immutable(), UndoManager.BlockChange.transformed(oldState, newState));
                         placed++;
                     }
                 }
@@ -350,33 +310,49 @@ public class PacketHandler {
     }
 
     /**
-     * Mirrors the block-entity part of {@link BlockItem#place(BlockPlaceContext)}.
+     * Puts {@code newState} at {@code pos}. In survival, whatever solid block it displaces is handed
+     * to the player first, as if it had been mined.
      *
-     * <p>The build pipeline intentionally sets the block directly so a modifier can
-     * control the exact target position and transformed state. Direct placement skips
-     * vanilla's item-to-block-entity transfer, however, which would otherwise erase
-     * contents such as a filled shulker box or data stored by another mod.</p>
+     * @return false, with the world untouched, if there is nothing to change or the player may not build here
      */
-    private static void transferBlockItemData(ServerLevel level, ServerPlayer player,
-                                              BlockPos pos, ItemStack stack) {
-        if (!(stack.getItem() instanceof BlockItem blockItem)) return;
+    private static boolean placeBlock(ServerLevel level, ServerPlayer player, BlockPos pos,
+                                      BlockState oldState, BlockState newState, Direction face) {
+        if (oldState == newState) return false;
+        if (!level.mayInteract(player, pos)) return false;
 
-        BlockState placedState = level.getBlockState(pos);
-        if (!placedState.is(blockItem.getBlock())) return;
+        boolean displaces = !oldState.canBeReplaced();
+        if (displaces && !Services.PLATFORM.canBreakBlock(level, player, pos, oldState)) return false;
 
-        BlockItem.updateCustomBlockEntityTag(level, player, pos, stack);
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity != null) {
-            blockEntity.applyComponentsFromItemStack(stack);
-            blockEntity.setChanged();
+        boolean mines = displaces && !player.isCreative();
+        List<ItemStack> drops = mines ? getDrops(level, player, pos, oldState) : List.of();
+        if (!Services.PLATFORM.placeBlock(level, player, pos, newState, face)) return false;
+        if (mines) collectDrops(player, oldState, drops);
+        return true;
+    }
+
+    /** What mining the block would yield, using the player's best tool (enchantments matter). */
+    private static List<ItemStack> getDrops(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
+        ItemStack tool = ServerConfig.INSTANCE.survivalRequireTools
+                ? InventoryHelper.findCorrectTool(player, state)
+                : player.getMainHandItem();
+        return Block.getDrops(state, level, pos, level.getBlockEntity(pos), player, tool);
+    }
+
+    /** Hands over mined drops, keeping their data (shulker contents, upgrades), and wears the tool. */
+    private static void collectDrops(ServerPlayer player, BlockState state, List<ItemStack> drops) {
+        for (ItemStack drop : drops) {
+            InventoryHelper.giveOrDropStack(player, drop);
         }
-        placedState.getBlock().setPlacedBy(level, pos, placedState, player, stack);
+        if (ServerConfig.INSTANCE.survivalUseDurability) {
+            InventoryHelper.damageCorrectTool(player, state);
+        }
     }
 
     /**
      * Called on the server when a {@link BreakBuildModePacket} is received.
      */
     public static void handleBreakBuildMode(BreakBuildModePacket packet, ServerPlayer player) {
+        if (!player.mayBuild()) return; // adventure and spectator mode
         boolean creative = player.isCreative();
 
         // Enforce survivalAllowBreaking (early exit before running pipeline)
@@ -408,23 +384,13 @@ public class PacketHandler {
             BlockPos pos = mapEntry.getKey();
             BlockState oldState = level.getBlockState(pos);
             if (oldState.isAir()) continue;
+            if (!level.mayInteract(player, pos)
+                    || !Services.PLATFORM.canBreakBlock(level, player, pos, oldState)) continue;
 
             if (!creative) {
-
-                // Use the correct tool from inventory for drop calculation (enchantments matter)
-                ItemStack toolForDrops = ServerConfig.INSTANCE.survivalRequireTools
-                        ? InventoryHelper.findCorrectTool(player, oldState)
-                        : player.getMainHandItem();
-                var drops = Block.getDrops(oldState, level, pos, level.getBlockEntity(pos),
-                        player, toolForDrops);
-                for (ItemStack drop : drops) {
-                    InventoryHelper.giveOrDropItems(player, drop.getItem(), drop.getCount());
-                }
-                // Use tool durability if enabled
-                if (ServerConfig.INSTANCE.survivalUseDurability) {
-                    InventoryHelper.damageCorrectTool(player, oldState);
-                }
+                List<ItemStack> drops = getDrops(level, player, pos, oldState);
                 level.setBlock(pos, airState, 3);
+                collectDrops(player, oldState, drops);
             } else {
                 level.destroyBlock(pos, false, player);
             }
@@ -494,7 +460,8 @@ public class PacketHandler {
      * Only operators (permission level 2+) may update the config.
      */
     public static void handleUpdateServerConfig(UpdateServerConfigC2SPacket packet, ServerPlayer player) {
-        if (!player.hasPermissions(2)) {
+        // The radial menu offers these settings to anyone in their own singleplayer world, cheats or not.
+        if (!player.hasPermissions(2) && !player.server.isSingleplayerOwner(player.getGameProfile())) {
             player.displayClientMessage(
                     Component.translatable("effortlessbuilding.message.not_operator"), false);
             return;

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuilding_gametest:ellipsoid_surface_is_correct",
+  "environment": "minecraft:default",
+  "structure": "effortlessbuilding_gametest:empty",
+  "max_ticks": 100
+}

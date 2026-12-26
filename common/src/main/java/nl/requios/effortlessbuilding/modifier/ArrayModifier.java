@@ -24,7 +24,7 @@ public class ArrayModifier extends AbstractModifier {
 
     @Override
     public Component getDisplayName() {
-        return Component.literal("Array");
+        return Component.translatable("effortlessbuilding.modifier.array");
     }
 
 
