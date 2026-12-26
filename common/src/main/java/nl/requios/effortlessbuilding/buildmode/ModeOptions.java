@@ -2,6 +2,7 @@ package nl.requios.effortlessbuilding.buildmode;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.AllIcons;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.UndoPacket;
@@ -75,6 +76,7 @@ public class ModeOptions {
 			case REDO -> PacketHandler.sendToServer(new RedoPacket());
 
 			case CYCLE_REPLACE_MODE -> BuildSettings.CLIENT.cycleReplaceMode();
+			case ANCHOR -> BuildAnchor.toggle();
 
 			case NORMAL_SPEED -> buildSpeed = ActionEnum.NORMAL_SPEED;
 			case FAST_SPEED -> buildSpeed = ActionEnum.FAST_SPEED;
@@ -106,6 +108,7 @@ public class ModeOptions {
 				&& action != ActionEnum.OPEN_CLIENT_CONFIG
 				&& action != ActionEnum.PREVIOUS_BUILD_MODE
 				&& action != ActionEnum.DISABLE_BUILD_MODE_TOGGLE
+				&& action != ActionEnum.ANCHOR
 				&& action != ActionEnum.UNDO
 				&& action != ActionEnum.REDO) {
 			player.sendOverlayMessage(Component.translatable(action.getNameKey()));
@@ -118,6 +121,8 @@ public class ModeOptions {
 		OPEN_MODIFIER_SETTINGS("open_modifier_settings", AllIcons.I_MODIFIERS),
 		PREVIOUS_BUILD_MODE("previous_build_mode", AllIcons.I_SINGLE),
 		DISABLE_BUILD_MODE_TOGGLE("disable_build_mode_toggle", AllIcons.I_DISABLE),
+
+		ANCHOR("anchor", AllIcons.I_ANCHOR),
 
 		CYCLE_REPLACE_MODE("cycle_replace_mode", AllIcons.I_REPLACE),
 		REPLACE_ONLY_AIR("replace_only_air", AllIcons.I_REPLACE_AIR),

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import nl.requios.effortlessbuilding.config.ClientConfig;
+import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.network.PacketHandler;
@@ -40,10 +41,7 @@ public class NeoForgeClientSetup {
         public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
             ClientConfig.INSTANCE.load();
 
-            event.register(KeyBindings.openRadialMenu);
-            event.register(KeyBindings.openModifiersScreen);
-            event.register(KeyBindings.undo);
-            event.register(KeyBindings.redo);
+            KeyBindings.ALL.forEach(event::register);
         }
 
         @SubscribeEvent
@@ -83,6 +81,8 @@ public class NeoForgeClientSetup {
                     PacketHandler.sendToServer(new RedoPacket());
                 }
             }
+
+            BuildAnchor.tick(mc);
 
             if (mc.gui.screen() == null) {
                 if (KeyBindings.isKeyDown(KeyBindings.openRadialMenu)) {
