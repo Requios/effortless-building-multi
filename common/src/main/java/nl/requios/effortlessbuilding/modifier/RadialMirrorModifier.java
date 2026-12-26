@@ -66,7 +66,10 @@ public class RadialMirrorModifier extends AbstractModifier {
             if (doMirrorZ) dz = -dz;
             double rx = originX + dx * cos - dz * sin - 0.5;
             double rz = originZ + dx * sin + dz * cos - 0.5;
-            BlockPos rotated = BlockPos.containing(rx, pos.getY(), rz);
+            // Round to the nearest block. Flooring would turn 9.9999999 (cos/sin rounding noise on an
+            // exact quarter turn) into 9 and shift the whole slice by one block. The bias keeps that same
+            // noise from deciding which way an exact tie (an axis on a block edge in one direction) goes.
+            BlockPos rotated = BlockPos.containing(rx + 0.5 + 1e-6, pos.getY(), rz + 0.5 + 1e-6);
             if (rotated.equals(pos)) continue;
 
             // Skip rotated copy if it falls outside the radius (XZ distance).
