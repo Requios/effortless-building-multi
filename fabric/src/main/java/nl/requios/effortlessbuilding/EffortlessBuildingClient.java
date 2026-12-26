@@ -16,6 +16,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import nl.requios.effortlessbuilding.config.ClientConfig;
+import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.network.PacketHandler;
@@ -49,10 +50,7 @@ public class EffortlessBuildingClient implements ClientModInitializer {
         ClientTooltipComponentCallback.EVENT.register(data -> data instanceof RandomizerTooltipData randomizerData
                 ? new RandomizerTooltipComponent(randomizerData) : null);
 
-        KeyMappingHelper.registerKeyMapping(KeyBindings.openRadialMenu);
-        KeyMappingHelper.registerKeyMapping(KeyBindings.openModifiersScreen);
-        KeyMappingHelper.registerKeyMapping(KeyBindings.undo);
-        KeyMappingHelper.registerKeyMapping(KeyBindings.redo);
+        KeyBindings.ALL.forEach(KeyMappingHelper::registerKeyMapping);
 
         // Register client-side handler for S2C modifier sync packet
         ClientPlayNetworking.registerGlobalReceiver(SyncModifiersS2CPacket.TYPE, (payload, context) ->
@@ -106,6 +104,8 @@ public class EffortlessBuildingClient implements ClientModInitializer {
                     PacketHandler.sendToServer(new RedoPacket());
                 }
             }
+
+            BuildAnchor.tick(client);
 
             if (client.screen == null) {
                 if (KeyBindings.isKeyDown(KeyBindings.openRadialMenu)) {

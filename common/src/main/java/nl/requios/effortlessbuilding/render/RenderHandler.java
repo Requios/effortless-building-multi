@@ -13,6 +13,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
+import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.utilities.ItemUsageTracker;
@@ -281,6 +282,10 @@ public class RenderHandler {
         Component text = pendingAction == BuildPipeline.BuildState.BREAKING
                 ? BREAKING_TEXT
                 : (isToolInteraction ? INTERACTING_TEXT : PLACING_TEXT);
+        if (BuildAnchor.isActive()) {
+            text = Component.translatable("effortlessbuilding.feedback.anchored").withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(" ")).append(text);
+        }
 
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
