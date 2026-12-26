@@ -12,6 +12,11 @@ forgix {
     archiveClassifier = ""
     archiveVersion = "${version}+${project.property('minecraft_version')}"
 
-    fabric()
-    neoforge()
+    // Name the jars explicitly: left to itself Forgix guesses, and may merge the -sources jars.
+    fabric {
+        inputJar.set(project(':fabric').layout.buildDirectory.file("libs/${mod_id}-fabric-${minecraft_version}-${version}.jar"))
+    }
+    neoforge {
+        inputJar.set(project(':neoforge').layout.buildDirectory.file("libs/${mod_id}-neoforge-${minecraft_version}-${version}.jar"))
+    }
 }
