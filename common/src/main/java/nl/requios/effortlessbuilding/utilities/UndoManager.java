@@ -4,12 +4,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import nl.requios.effortlessbuilding.Constants;
 
 import java.util.*;
@@ -30,7 +35,16 @@ public class UndoManager {
     /**
      * A single undo-able operation: a set of block changes in a specific dimension.
      */
-    public record BlockChange(BlockState oldState, BlockState newState) {}
+    public record BlockChange(BlockState oldState, BlockState newState, boolean isTransformation) {
+        public BlockChange(BlockState oldState, BlockState newState) {
+            this(oldState, newState, false);
+        }
+
+        /** A block altered in place by a tool (stripped log, path, farmland): no items change hands. */
+        public static BlockChange transformed(BlockState oldState, BlockState newState) {
+            return new BlockChange(oldState, newState, true);
+        }
+    }
 
     public record UndoEntry(ResourceKey<Level> dimension, Map<BlockPos, BlockChange> changes) {}
 
@@ -76,47 +90,14 @@ public class UndoManager {
             return -1;
         }
 
-        boolean creative = player.isCreative();
         int restored = 0;
 
         for (var e : entry.changes().entrySet()) {
             BlockPos pos = e.getKey();
             BlockChange change = e.getValue();
-            BlockState oldState = change.oldState();
-            BlockState newState = change.newState();
-            BlockState currentState = level.getBlockState(pos);
-
-            if (!creative) {
-                // Undoing a placement: newState is the placed block, oldState was air/replaceable
-                // → remove the block and give items back (only if the block is still there)
-                if (!newState.isAir() && oldState.canBeReplaced()) {
-                    if (!currentState.equals(newState)) continue; // someone changed it, skip
-                    level.setBlock(pos, oldState, 3);
-                    giveBlockItem(player, newState);
-                    restored++;
-                    continue;
-                }
-
-                // Undoing a break: oldState was a block, newState is air
-                // → need to consume the item to restore the block
-                // Only restore if the position is still air (nobody built there since)
-                if (!oldState.isAir() && newState.isAir()) {
-                    if (!currentState.isAir()) continue; // someone placed something here, skip
-                    Item requiredItem = oldState.getBlock().asItem();
-                    if (requiredItem != net.minecraft.world.item.Items.AIR
-                            && InventoryHelper.findTotalItemsInInventory(player, requiredItem) > 0) {
-                        InventoryHelper.consumeItems(player, requiredItem, 1);
-                        level.setBlock(pos, oldState, 3);
-                        PlacedBlockTracker.trackAll(player.getUUID(), entry.dimension(), List.of(pos));
-                        restored++;
-                    }
-                    continue;
-                }
+            if (swapBlock(player, level, pos, change, true)) {
+                restored++;
             }
-
-            // Creative or replace-mode changes: just restore
-            level.setBlock(pos, oldState, 3);
-            restored++;
         }
 
         // Push to redo stack
@@ -145,44 +126,14 @@ public class UndoManager {
             return -1;
         }
 
-        boolean creative = player.isCreative();
         int reapplied = 0;
 
         for (var e : entry.changes().entrySet()) {
             BlockPos pos = e.getKey();
             BlockChange change = e.getValue();
-            BlockState oldState = change.oldState();
-            BlockState newState = change.newState();
-            BlockState currentState = level.getBlockState(pos);
-
-            if (!creative) {
-                // Redoing a placement: need to consume the item to place the block
-                if (!newState.isAir() && oldState.canBeReplaced()) {
-                    if (!currentState.equals(oldState)) continue;
-                    Item requiredItem = newState.getBlock().asItem();
-                    if (requiredItem != net.minecraft.world.item.Items.AIR
-                            && InventoryHelper.findTotalItemsInInventory(player, requiredItem) > 0) {
-                        InventoryHelper.consumeItems(player, requiredItem, 1);
-                        level.setBlock(pos, newState, 3);
-                        PlacedBlockTracker.trackAll(player.getUUID(), entry.dimension(), List.of(pos));
-                        reapplied++;
-                    }
-                    continue;
-                }
-
-                // Redoing a break: remove the block and give items back
-                if (!oldState.isAir() && newState.isAir()) {
-                    if (!currentState.equals(oldState)) continue;
-                    level.setBlock(pos, newState, 3);
-                    giveBlockItem(player, oldState);
-                    reapplied++;
-                    continue;
-                }
+            if (swapBlock(player, level, pos, change, false)) {
+                reapplied++;
             }
-
-            // Creative or replace-mode changes: just reapply
-            level.setBlock(pos, newState, 3);
-            reapplied++;
         }
 
         // Push back to undo stack
@@ -212,13 +163,75 @@ public class UndoManager {
     // -------------------------------------------------------------------------
 
     /**
-     * Give the player one block item corresponding to the given block state.
-     * Goes to inventory; overflow drops at feet.
+     * Reverts or re-applies one change. In survival this is an exchange: the player pays for the
+     * block that appears and gets back the block that disappears, so that undo and redo can never
+     * create or destroy items.
+     *
+     * @return false if the world changed in the meantime, or the player lacks the required items
      */
-    private static void giveBlockItem(ServerPlayer player, BlockState state) {
-        Item item = state.getBlock().asItem();
-        if (item != net.minecraft.world.item.Items.AIR) {
-            InventoryHelper.giveOrDropItems(player, item, 1);
+    private static boolean swapBlock(ServerPlayer player, ServerLevel level, BlockPos pos,
+                                     BlockChange change, boolean undoing) {
+        BlockState from = undoing ? change.newState() : change.oldState();
+        BlockState to = undoing ? change.oldState() : change.newState();
+
+        if (player.isCreative()) {
+            level.setBlock(pos, to, 3);
+            return true;
         }
+
+        // Someone may have built here since. Compare blocks rather than states, because fences,
+        // stairs and the like change shape as soon as a neighbour is placed.
+        BlockState current = level.getBlockState(pos);
+        boolean untouched = from.canBeReplaced() ? current.canBeReplaced() : current.is(from.getBlock());
+        if (!untouched || !level.mayInteract(player, pos)) return false;
+
+        if (change.isTransformation()) {
+            level.setBlock(pos, to, 3);
+            return true;
+        }
+
+        // What the player displaced (air, water, short grass) cost nothing, unlike what they placed.
+        boolean toIsFree = to.isAir() || to.getBlock() instanceof LiquidBlock || undoing && to.canBeReplaced();
+        boolean fromWasFree = !undoing && from.canBeReplaced();
+
+        ItemStack payment = ItemStack.EMPTY;
+        if (!toIsFree) {
+            payment = InventoryHelper.takeForPlacement(player, to.getBlock().asItem(), itemCount(to));
+            if (payment.isEmpty()) return false;
+        }
+
+        ItemStack refund = fromWasFree ? ItemStack.EMPTY : pickUp(player, level, pos, current);
+        level.setBlock(pos, to, 3);
+        if (!payment.isEmpty()) {
+            BlockUtilities.transferBlockItemData(level, player, pos, payment);
+            PlacedBlockTracker.trackAll(player.getUUID(), level.dimension(), List.of(pos));
+        }
+        InventoryHelper.giveOrDropStack(player, refund);
+        return true;
+    }
+
+    /** The block as an item, including stored data such as the contents of a shulker box. */
+    private static ItemStack pickUp(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+        Item item = state.getBlock().asItem();
+        if (item == Items.AIR) return ItemStack.EMPTY;
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity != null) {
+            for (ItemStack drop : Block.getDrops(state, level, pos, blockEntity, player, player.getMainHandItem())) {
+                if (drop.is(item)) return drop;
+            }
+        }
+        return new ItemStack(item, itemCount(state));
+    }
+
+    /** How many items went into this block: two for a double slab, up to four for candles. */
+    private static int itemCount(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.SLAB_TYPE)) {
+            return state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE ? 2 : 1;
+        }
+        for (IntegerProperty stacked : List.of(BlockStateProperties.CANDLES, BlockStateProperties.PICKLES,
+                BlockStateProperties.LAYERS, BlockStateProperties.FLOWER_AMOUNT)) {
+            if (state.hasProperty(stacked)) return state.getValue(stacked);
+        }
+        return 1;
     }
 }

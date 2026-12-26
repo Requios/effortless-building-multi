@@ -49,7 +49,14 @@ public class KeyBindings {
      * Unlike KeyMapping.isDown(), this works even when a Screen is open.
      */
     public static boolean isKeyDown(KeyMapping keyMapping) {
+        InputConstants.Key key = ((KeyMappingAccessor) keyMapping).effortlessbuilding$getKey();
+        // GLFW logs an error for every query of a key that does not exist, so skip unbound keys.
+        if (key.equals(InputConstants.UNKNOWN)) return false;
+
         var window = Minecraft.getInstance().getWindow();
-        return InputConstants.isKeyDown(window, ((KeyMappingAccessor) keyMapping).effortlessbuilding$getKey().getValue());
+        if (key.getType() == InputConstants.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(window.handle(), key.getValue()) == GLFW.GLFW_PRESS;
+        }
+        return InputConstants.isKeyDown(window, key.getValue());
     }
 }
