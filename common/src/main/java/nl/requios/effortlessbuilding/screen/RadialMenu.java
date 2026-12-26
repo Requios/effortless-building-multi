@@ -140,8 +140,9 @@ public class RadialMenu extends Screen {
 		buttons.add(new MenuButton(ActionEnum.UNDO, -buttonDistance - 26, -13, Direction.UP));
 		buttons.add(new MenuButton(ActionEnum.REDO, -buttonDistance, -13, Direction.UP));
 
-		// Server config button — only visible to operators
-		if (minecraft.player != null && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+		// Server config button — only visible to operators, and to the owner of a singleplayer world
+		if (minecraft.isLocalServer() || minecraft.player != null
+				&& minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
 			buttons.add(new MenuButton(ActionEnum.OPEN_SERVER_CONFIG, -buttonDistance - 52, 13, Direction.DOWN));
 		}
 
