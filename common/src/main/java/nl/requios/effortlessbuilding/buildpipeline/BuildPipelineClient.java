@@ -143,7 +143,19 @@ public class BuildPipelineClient {
         BuildModeEnum mode = BuildModes.CLIENT.getBuildMode();
         Player player = mc.player;
         if (player == null || mc.level == null) return;
-        
+
+        if (BuildAnchor.isActive()) {
+            // Keep the anchor when there is nothing in hand to place, so the player can go and fetch it.
+            if (action == BuildPipeline.BuildState.PLACING
+                    && !BuildPipeline.isBuildTriggerItem(player.getMainHandItem())) return;
+            BlockSet anchored = BuildAnchor.getBlocks(player);
+            firstClickHit = BuildAnchor.hit();
+            CLIENT.processBlocks(anchored, player, action);
+            execute(mc, player, mode, action, anchored, BuildAnchor.first(), BuildAnchor.second(), BuildAnchor.third());
+            finishSequence(mode);
+            return;
+        }
+
         BlockPos clickedPos;
         if (mode.instance.isFirstClick()) {
             Vec3 start = player.getEyePosition();
@@ -166,93 +178,103 @@ public class BuildPipelineClient {
             CLIENT.processBlocks(blocks, player, action);
 
             if (blocks.firstPos != null && blocks.lastPos != null) {
-                SoundType soundType;
-                if (action == BuildPipeline.BuildState.PLACING) {
-                    var held = player.getMainHandItem();
-                    BlockEntry firstEntry = blocks.get(blocks.firstPos);
-                    if (firstEntry != null && firstEntry.blockState != null) {
-                        soundType = firstEntry.blockState.getSoundType();
-                    } else {
-                        soundType = held.getItem() instanceof BlockItem blockItem
-                                ? blockItem.getBlock().defaultBlockState().getSoundType()
-                                : SoundType.STONE;
-                    }
-                    mc.level.playLocalSound(blocks.firstPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                            soundType.getVolume(), soundType.getPitch(), false);
-                } else {
-                    soundType = mc.level.getBlockState(blocks.firstPos).getSoundType();
-                    mc.level.playLocalSound(blocks.firstPos, soundType.getBreakSound(), SoundSource.BLOCKS,
-                            soundType.getVolume(), soundType.getPitch(), false);
-                }
-
                 BlockPos intermediate = mode.instance.getIntermediatePos();
                 BlockPos secondPos = intermediate != null ? intermediate : blocks.lastPos;
                 BlockPos thirdPos  = intermediate != null ? blocks.lastPos : null;
-
-                if (action == BuildPipeline.BuildState.PLACING) {
-                    // Show warnings for rejected entries during placement
-                    if (!blocks.rejectedEntries().isEmpty()) {
-                        BlockStatus firstRejection = blocks.rejectedEntries().getFirst().getValue().getStatus();
-                        if (firstRejection == BlockStatus.WORLD_BORDER) {
-                            player.displayClientMessage(
-                                    Component.translatable("effortlessbuilding.message.world_border"), true);
-                        } else if (!player.getAbilities().instabuild) {
-                            if (firstRejection == BlockStatus.NOT_PLACED_BY_PLAYER) {
-                                player.displayClientMessage(
-                                        Component.translatable("effortlessbuilding.message.only_replace_placed"), true);
-                            } else if (firstRejection == BlockStatus.TOO_HARD) {
-                                player.displayClientMessage(
-                                        Component.translatable("effortlessbuilding.message.too_hard"), true);
-                            } else if (firstRejection == BlockStatus.PROTECTED_TILE_ENTITY) {
-                                player.displayClientMessage(
-                                        Component.translatable("effortlessbuilding.message.protected_tile_entity"), true);
-                            }
-                        }
-                    }
-                    Direction hitFace = firstClickHit != null ? firstClickHit.getDirection() : Direction.UP;
-                    Vec3 hitLocation = firstClickHit != null ? firstClickHit.getLocation() : Vec3.atCenterOf(blocks.firstPos);
-                    PacketHandler.sendToServer(new PlaceBuildModePacket(
-                            mode, blocks.firstPos, secondPos, thirdPos,
-                            hitFace, hitLocation,
-                            ModeOptions.getFill(), ModeOptions.getCubeFill(),
-                            ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
-                            BuildSettings.CLIENT.getReplaceMode(),
-                            ClientConfig.INSTANCE.shouldProtectTileEntities()));
-                    // Client-side placement tracking
-                    PlacedBlockTracker.clientTrackAll(mc.level.dimension(), blocks.keySet());
-                } else {
-                    // Show warnings for specific rejection reasons
-                    if (!blocks.rejectedEntries().isEmpty()) {
-                        BlockStatus firstRejection = blocks.rejectedEntries().getFirst().getValue().getStatus();
-                        if (firstRejection == BlockStatus.WORLD_BORDER) {
-                            player.displayClientMessage(
-                                    Component.translatable("effortlessbuilding.message.world_border"), true);
-                        } else if (!player.getAbilities().instabuild) {
-                            if (firstRejection == BlockStatus.NOT_PLACED_BY_PLAYER) {
-                                player.displayClientMessage(
-                                        Component.translatable("effortlessbuilding.message.only_break_placed"), true);
-                            } else if (firstRejection == BlockStatus.TOO_HARD) {
-                                player.displayClientMessage(
-                                        Component.translatable("effortlessbuilding.message.too_hard"), true);
-                            } else if (firstRejection == BlockStatus.PROTECTED_TILE_ENTITY) {
-                                player.displayClientMessage(
-                                        Component.translatable("effortlessbuilding.message.protected_tile_entity"), true);
-                            }
-                        }
-                    }
-                    PacketHandler.sendToServer(new BreakBuildModePacket(
-                            mode, blocks.firstPos, secondPos, thirdPos,
-                            ModeOptions.getFill(), ModeOptions.getCubeFill(),
-                            ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
-                            ClientConfig.INSTANCE.shouldProtectTileEntities()));
-                }
+                execute(mc, player, mode, action, blocks, blocks.firstPos, secondPos, thirdPos);
             } else {
                 Constants.LOG.warn("[EffortlessBuilding] Build mode {} produced no block positions", mode);
             }
 
-            mode.instance.initialize();
-            buildState = null;
-            firstClickHit = null;
+            finishSequence(mode);
+        }
+    }
+
+    private static void finishSequence(BuildModeEnum mode) {
+        mode.instance.initialize();
+        buildState = null;
+        firstClickHit = null;
+        BuildAnchor.clear();
+    }
+
+    /** Plays feedback for a finished shape and asks the server to build it. */
+    private static void execute(Minecraft mc, Player player, BuildModeEnum mode, BuildPipeline.BuildState action,
+                                BlockSet blocks, BlockPos firstPos, BlockPos secondPos, @Nullable BlockPos thirdPos) {
+        SoundType soundType;
+        if (action == BuildPipeline.BuildState.PLACING) {
+            var held = player.getMainHandItem();
+            BlockEntry firstEntry = blocks.get(firstPos);
+            if (firstEntry != null && firstEntry.blockState != null) {
+                soundType = firstEntry.blockState.getSoundType();
+            } else {
+                soundType = held.getItem() instanceof BlockItem blockItem
+                        ? blockItem.getBlock().defaultBlockState().getSoundType()
+                        : SoundType.STONE;
+            }
+            mc.level.playLocalSound(blocks.firstPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
+                    soundType.getVolume(), soundType.getPitch(), false);
+        } else {
+            soundType = mc.level.getBlockState(blocks.firstPos).getSoundType();
+            mc.level.playLocalSound(blocks.firstPos, soundType.getBreakSound(), SoundSource.BLOCKS,
+                    soundType.getVolume(), soundType.getPitch(), false);
+        }
+
+        if (action == BuildPipeline.BuildState.PLACING) {
+            // Show warnings for rejected entries during placement
+            if (!blocks.rejectedEntries().isEmpty()) {
+                BlockStatus firstRejection = blocks.rejectedEntries().getFirst().getValue().getStatus();
+                if (firstRejection == BlockStatus.WORLD_BORDER) {
+                    player.displayClientMessage(
+                            Component.translatable("effortlessbuilding.message.world_border"), true);
+                } else if (!player.getAbilities().instabuild) {
+                    if (firstRejection == BlockStatus.NOT_PLACED_BY_PLAYER) {
+                        player.displayClientMessage(
+                                Component.translatable("effortlessbuilding.message.only_replace_placed"), true);
+                    } else if (firstRejection == BlockStatus.TOO_HARD) {
+                        player.displayClientMessage(
+                                Component.translatable("effortlessbuilding.message.too_hard"), true);
+                    } else if (firstRejection == BlockStatus.PROTECTED_TILE_ENTITY) {
+                        player.displayClientMessage(
+                                Component.translatable("effortlessbuilding.message.protected_tile_entity"), true);
+                    }
+                }
+            }
+            Direction hitFace = firstClickHit != null ? firstClickHit.getDirection() : Direction.UP;
+            Vec3 hitLocation = firstClickHit != null ? firstClickHit.getLocation() : Vec3.atCenterOf(firstPos);
+            PacketHandler.sendToServer(new PlaceBuildModePacket(
+                    mode, firstPos, secondPos, thirdPos,
+                    hitFace, hitLocation,
+                    ModeOptions.getFill(), ModeOptions.getCubeFill(),
+                    ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
+                    BuildSettings.CLIENT.getReplaceMode(),
+                    ClientConfig.INSTANCE.shouldProtectTileEntities()));
+            // Client-side placement tracking
+            PlacedBlockTracker.clientTrackAll(mc.level.dimension(), blocks.keySet());
+        } else {
+            // Show warnings for specific rejection reasons
+            if (!blocks.rejectedEntries().isEmpty()) {
+                BlockStatus firstRejection = blocks.rejectedEntries().getFirst().getValue().getStatus();
+                if (firstRejection == BlockStatus.WORLD_BORDER) {
+                    player.displayClientMessage(
+                            Component.translatable("effortlessbuilding.message.world_border"), true);
+                } else if (!player.getAbilities().instabuild) {
+                    if (firstRejection == BlockStatus.NOT_PLACED_BY_PLAYER) {
+                        player.displayClientMessage(
+                                Component.translatable("effortlessbuilding.message.only_break_placed"), true);
+                    } else if (firstRejection == BlockStatus.TOO_HARD) {
+                        player.displayClientMessage(
+                                Component.translatable("effortlessbuilding.message.too_hard"), true);
+                    } else if (firstRejection == BlockStatus.PROTECTED_TILE_ENTITY) {
+                        player.displayClientMessage(
+                                Component.translatable("effortlessbuilding.message.protected_tile_entity"), true);
+                    }
+                }
+            }
+            PacketHandler.sendToServer(new BreakBuildModePacket(
+                    mode, firstPos, secondPos, thirdPos,
+                    ModeOptions.getFill(), ModeOptions.getCubeFill(),
+                    ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
+                    ClientConfig.INSTANCE.shouldProtectTileEntities()));
         }
     }
 
@@ -272,8 +294,13 @@ public class BuildPipelineClient {
         BlockSet result;
         if (!mode.instance.isFirstClick()) {
             // Multi-click sequence in progress: show the shape being built
-            BlockSet previewBlocks = new BlockSet();
-            mode.instance.findCoordinates(previewBlocks, player);
+            BlockSet previewBlocks;
+            if (BuildAnchor.isActive()) {
+                previewBlocks = BuildAnchor.getBlocks(player);
+            } else {
+                previewBlocks = new BlockSet();
+                mode.instance.findCoordinates(previewBlocks, player);
+            }
             BuildPipeline.BuildState action = buildState != null ? buildState : BuildPipeline.BuildState.PLACING;
             CLIENT.processBlocks(previewBlocks, player, action);
             if (previewBlocks.isEmpty()) return null;
@@ -342,9 +369,7 @@ public class BuildPipelineClient {
             Minecraft.getInstance().getSoundManager().play(
                     SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_OUT, 1f));
         }
-        BuildModes.CLIENT.getBuildMode().instance.initialize();
-        buildState = null;
-        firstClickHit = null;
+        finishSequence(BuildModes.CLIENT.getBuildMode());
     }
 
     // -------------------------------------------------------------------------

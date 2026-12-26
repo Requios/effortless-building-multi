@@ -11,6 +11,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.permissions.Permissions;
+import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
+import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.AllIcons;
 import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
 import nl.requios.effortlessbuilding.buildmode.BuildModes;
@@ -154,6 +156,12 @@ public class RadialMenu extends Screen {
 				? I18n.get(currentReplaceAction.getDescriptionKey()) : "";
 		buttons.add(replaceBtn);
 
+		if (BuildPipelineClient.getBuildState() != null) {
+			MenuButton anchorButton = new MenuButton(ActionEnum.ANCHOR, -buttonDistance, 39, Direction.DOWN);
+			anchorButton.subtitle = "[" + KeyBindings.anchor.getTranslatedKeyMessage().getString() + "]";
+			buttons.add(anchorButton);
+		}
+
 		//Add buildmode dependent options
 		OptionEnum[] options = currentBuildMode.options;
 		for (int i = 0; i < options.length; i++) {
@@ -267,6 +275,7 @@ public class RadialMenu extends Screen {
 					btn.action == ModeOptions.getRaisedEdge() ||
 					btn.action == ModeOptions.getLineThickness() ||
 					btn.action == ModeOptions.getCircleStart() ||
+					(btn.action == ActionEnum.ANCHOR && BuildAnchor.isActive()) ||
 					(btn.action == ActionEnum.CYCLE_REPLACE_MODE && BuildSettings.CLIENT.getReplaceMode() != BuildSettings.ReplaceMode.ONLY_AIR));
 
 			Vector4f color = sideButtonColor;
