@@ -8,6 +8,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.UUID;
@@ -26,7 +27,7 @@ public class NeoForgeGameTests {
                         h -> new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "Builder")), scenario)));
         TESTS.register(eventBus);
 
-        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+        NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
             if (BuildScenarios.PROTECTED.contains(event.getPos())) event.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> {
