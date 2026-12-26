@@ -1,0 +1,380 @@
+package nl.requios.effortlessbuilding.gametest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.Vec3;
+import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
+import nl.requios.effortlessbuilding.buildmode.BuildSettings.ReplaceMode;
+import nl.requios.effortlessbuilding.buildmode.ModeOptions.ActionEnum;
+import nl.requios.effortlessbuilding.buildmode.buildmodes.Sphere;
+import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
+import nl.requios.effortlessbuilding.config.ServerConfig;
+import nl.requios.effortlessbuilding.modifier.RadialMirrorModifier;
+import nl.requios.effortlessbuilding.network.BreakBuildModePacket;
+import nl.requios.effortlessbuilding.network.PacketHandler;
+import nl.requios.effortlessbuilding.network.PlaceBuildModePacket;
+import nl.requios.effortlessbuilding.utilities.BlockEntry;
+import nl.requios.effortlessbuilding.utilities.BlockSet;
+import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
+import nl.requios.effortlessbuilding.utilities.UndoManager;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/**
+ * In-game tests of the server side of building, shared by all loaders. Every scenario sends the same
+ * packets a client would, on behalf of a fake player, and then looks at the world and the inventory.
+ */
+public final class BuildScenarios {
+
+    /** Positions where another mod's protection forbids building. The loader modules hook this up. */
+    public static final Set<BlockPos> PROTECTED = new java.util.HashSet<>();
+
+    private static final BlockPos A = new BlockPos(1, 2, 1);
+
+    private final GameTestHelper helper;
+    private final ServerPlayer player;
+
+    private BuildScenarios(GameTestHelper helper, ServerPlayer player) {
+        this.helper = helper;
+        this.player = player;
+    }
+
+    public static Map<String, Consumer<BuildScenarios>> all() {
+        Map<String, Consumer<BuildScenarios>> tests = new LinkedHashMap<>();
+        tests.put("floor_uses_one_item_per_block", BuildScenarios::floorUsesOneItemPerBlock);
+        tests.put("breaking_keeps_shulker_contents", BuildScenarios::breakingKeepsShulkerContents);
+        tests.put("replacing_keeps_shulker_contents", BuildScenarios::replacingKeepsShulkerContents);
+        tests.put("plain_shulkers_leave_filled_ones_alone", BuildScenarios::plainShulkersLeaveFilledOnesAlone);
+        tests.put("undo_and_redo_keep_shulker_contents", BuildScenarios::undoAndRedoKeepShulkerContents);
+        tests.put("undoing_a_replace_does_not_duplicate", BuildScenarios::undoingAReplaceDoesNotDuplicate);
+        tests.put("undoing_a_double_slab_costs_two", BuildScenarios::undoingADoubleSlabCostsTwo);
+        tests.put("fences_can_be_undone", BuildScenarios::fencesCanBeUndone);
+        tests.put("undoing_stripping_is_free", BuildScenarios::undoingStrippingIsFree);
+        tests.put("full_inventory_drops_the_exact_rest", BuildScenarios::fullInventoryDropsTheExactRest);
+        tests.put("bedrock_is_unbreakable_in_survival", BuildScenarios::bedrockIsUnbreakableInSurvival);
+        tests.put("adventure_mode_cannot_build", BuildScenarios::adventureModeCannotBuild);
+        tests.put("protected_blocks_cannot_be_broken", BuildScenarios::protectedBlocksCannotBeBroken);
+        tests.put("ellipsoid_surface_is_correct", BuildScenarios::ellipsoidSurfaceIsCorrect);
+        tests.put("radial_mirror_is_symmetric", BuildScenarios::radialMirrorIsSymmetric);
+        return tests;
+    }
+
+    /** Runs one scenario with default settings and a survival player, and cleans up after it. */
+    public static void run(GameTestHelper helper, Function<GameTestHelper, ServerPlayer> playerFactory,
+                           Consumer<BuildScenarios> scenario) {
+        ServerPlayer player = playerFactory.apply(helper);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(0, 2, 0)));
+        player.setPos(at.x, at.y, at.z);
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        ServerConfig.INSTANCE.reset();
+        try {
+            scenario.accept(new BuildScenarios(helper, player));
+        } finally {
+            ServerConfig.INSTANCE.reset();
+            PROTECTED.clear();
+            UndoManager.clearPlayer(player.getUUID());
+            PlacedBlockTracker.clearPlayer(player.getUUID());
+        }
+        helper.succeed();
+    }
+
+    // -------------------------------------------------------------------------
+    // Scenarios
+    // -------------------------------------------------------------------------
+
+    private void floorUsesOneItemPerBlock() {
+        hold(new ItemStack(Items.STONE, 30));
+        place(BuildModeEnum.FLOOR, A, A.offset(4, 0, 4), ReplaceMode.ONLY_AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.STONE);
+        expectItems(Items.STONE, 5);
+
+        undo();
+        for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.AIR);
+        expectItems(Items.STONE, 30);
+
+        redo();
+        for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.STONE);
+        expectItems(Items.STONE, 5);
+    }
+
+    private void breakingKeepsShulkerContents() {
+        hold(filledShulker());
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
+        expectBlock(A, Blocks.SHULKER_BOX);
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        expectBlock(A, Blocks.AIR);
+        expectFilledShulkers(1);
+    }
+
+    private void replacingKeepsShulkerContents() {
+        hold(filledShulker());
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
+        hold(new ItemStack(Items.STONE, 1));
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.BLOCKS_AND_AIR);
+        expectBlock(A, Blocks.STONE);
+        expectFilledShulkers(1);
+    }
+
+    private void plainShulkersLeaveFilledOnesAlone() {
+        hold(new ItemStack(Items.SHULKER_BOX));
+        player.getInventory().setItem(20, filledShulker());
+        place(BuildModeEnum.LINE, A, A.east(3), ReplaceMode.ONLY_AIR);
+        expectFilledShulkers(1);
+        int placed = 0;
+        for (int i = 0; i <= 3; i++) {
+            if (helper.getBlockState(A.east(i)).is(Blocks.SHULKER_BOX)) placed++;
+        }
+        expect(placed == 1, "Expected 1 shulker box to be placed, got " + placed);
+    }
+
+    private void undoAndRedoKeepShulkerContents() {
+        hold(filledShulker());
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
+        undo();
+        expectBlock(A, Blocks.AIR);
+        expectFilledShulkers(1);
+        redo();
+        expectBlock(A, Blocks.SHULKER_BOX);
+        expectFilledShulkers(0);
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        expectFilledShulkers(1);
+    }
+
+    private void undoingAReplaceDoesNotDuplicate() {
+        hold(new ItemStack(Items.DIRT, 5));
+        place(BuildModeEnum.LINE, A, A.east(4), ReplaceMode.ONLY_AIR);
+        hold(new ItemStack(Items.OAK_PLANKS, 5));
+        place(BuildModeEnum.LINE, A, A.east(4), ReplaceMode.BLOCKS_AND_AIR);
+        expectItems(Items.DIRT, 5);
+        expectItems(Items.OAK_PLANKS, 0);
+
+        undo();
+        for (int i = 0; i <= 4; i++) expectBlock(A.east(i), Blocks.DIRT);
+        expectItems(Items.DIRT, 0);
+        expectItems(Items.OAK_PLANKS, 5);
+
+        redo();
+        for (int i = 0; i <= 4; i++) expectBlock(A.east(i), Blocks.OAK_PLANKS);
+        expectItems(Items.DIRT, 5);
+        expectItems(Items.OAK_PLANKS, 0);
+    }
+
+    private void undoingADoubleSlabCostsTwo() {
+        helper.setBlock(A, Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE));
+        track(A);
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        expectItems(Items.OAK_SLAB, 2);
+        undo();
+        expectBlock(A, Blocks.OAK_SLAB);
+        expectItems(Items.OAK_SLAB, 0);
+    }
+
+    private void fencesCanBeUndone() {
+        hold(new ItemStack(Items.OAK_FENCE, 3));
+        place(BuildModeEnum.LINE, A, A.east(2), ReplaceMode.ONLY_AIR);
+        undo();
+        for (int i = 0; i <= 2; i++) expectBlock(A.east(i), Blocks.AIR);
+        expectItems(Items.OAK_FENCE, 3);
+    }
+
+    private void undoingStrippingIsFree() {
+        helper.setBlock(A, Blocks.OAK_LOG);
+        track(A);
+        hold(new ItemStack(Items.IRON_AXE));
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_BLOCKS);
+        expectBlock(A, Blocks.STRIPPED_OAK_LOG);
+        undo();
+        expectBlock(A, Blocks.OAK_LOG);
+        expectItems(Items.OAK_LOG, 0);
+        expectItems(Items.STRIPPED_OAK_LOG, 0);
+    }
+
+    private void fullInventoryDropsTheExactRest() {
+        for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        player.getInventory().setItem(5, new ItemStack(Items.DIRT, 62));
+        for (int i = 0; i <= 4; i++) {
+            helper.setBlock(A.east(i), Blocks.DIRT);
+            track(A.east(i));
+        }
+        breakBlocks(BuildModeEnum.LINE, A, A.east(4));
+        expectItems(Items.DIRT, 64);
+        int dropped = 0;
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                player.getBoundingBox().inflate(3))) {
+            if (entity.getItem().is(Items.DIRT)) dropped += entity.getItem().getCount();
+            entity.discard();
+        }
+        expect(dropped == 3, "Expected 3 dirt on the ground, got " + dropped);
+    }
+
+    private void bedrockIsUnbreakableInSurvival() {
+        ServerConfig.INSTANCE.survivalOnlyPlacedBlocks = false;
+        helper.setBlock(A, Blocks.BEDROCK);
+        helper.setBlock(A.east(), Blocks.OBSIDIAN);
+        breakBlocks(BuildModeEnum.LINE, A, A.east());
+        expectBlock(A, Blocks.BEDROCK);
+        expectBlock(A.east(), Blocks.AIR); // -1 still means: no limit for ordinary blocks
+
+        hold(new ItemStack(Items.STONE, 1));
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.BLOCKS_AND_AIR);
+        expectBlock(A, Blocks.BEDROCK);
+
+        player.setGameMode(GameType.CREATIVE);
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        expectBlock(A, Blocks.AIR);
+    }
+
+    private void adventureModeCannotBuild() {
+        helper.setBlock(A, Blocks.DIRT);
+        track(A);
+        hold(new ItemStack(Items.STONE, 1));
+        player.setGameMode(GameType.ADVENTURE);
+        place(BuildModeEnum.SINGLE, A.above(), A.above(), ReplaceMode.ONLY_AIR);
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        expectBlock(A, Blocks.DIRT);
+        expectBlock(A.above(), Blocks.AIR);
+    }
+
+    private void protectedBlocksCannotBeBroken() {
+        for (int i = 0; i <= 2; i++) {
+            helper.setBlock(A.east(i), Blocks.DIRT);
+            track(A.east(i));
+        }
+        PROTECTED.add(helper.absolutePos(A.east()));
+        breakBlocks(BuildModeEnum.LINE, A, A.east(2));
+        expectBlock(A, Blocks.AIR);
+        expectBlock(A.east(), Blocks.DIRT);
+        expectBlock(A.east(2), Blocks.AIR);
+        expectItems(Items.DIRT, 2);
+
+        player.getInventory().setSelectedSlot(8);
+        hold(new ItemStack(Items.STONE, 1));
+        place(BuildModeEnum.SINGLE, A.east(), A.east(), ReplaceMode.BLOCKS_AND_AIR);
+        expectBlock(A.east(), Blocks.DIRT);
+        expectItems(Items.STONE, 1);
+        expectItems(Items.DIRT, 2);
+    }
+
+    private void ellipsoidSurfaceIsCorrect() {
+        // Halfway along the diagonal of an ellipsoid with radii 20, 10 and 5 around the origin.
+        for (int[] p : new int[][]{{7, 0, 0}, {0, 3, 0}, {0, 0, 2}, {6, 3, 0}, {6, 0, 2}, {5, 4, 1}}) {
+            float r = Sphere.calculateSpheroidRadius(0, 0, 0, 20, 10, 5, p[0], p[1], p[2]);
+            double length = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+            double x = p[0] / length * r / 20, y = p[1] / length * r / 10, z = p[2] / length * r / 5;
+            double onSurface = x * x + y * y + z * z;
+            expect(Math.abs(onSurface - 1) < 0.001, "Wrong radius " + r + " towards " + List.of(p[0], p[1], p[2]));
+        }
+        float centre = Sphere.calculateSpheroidRadius(3, 3, 3, 20, 10, 5, 3, 3, 3);
+        expect(centre >= 0, "Centre must be inside, got " + centre);
+    }
+
+    private void radialMirrorIsSymmetric() {
+        // Both close to and far from the world origin, where rounding noise in cos/sin differs.
+        for (BlockPos centre : List.of(new BlockPos(0, 70, 0), new BlockPos(5, 70, -3), new BlockPos(1000, 70, -2001))) {
+            RadialMirrorModifier radial = new RadialMirrorModifier();
+            radial.slices = 4;
+            radial.originX = centre.getX() + 0.5;
+            radial.originZ = centre.getZ() + 0.5;
+            for (int dx = 1; dx <= 12; dx++) {
+                for (int dz = 0; dz <= 12; dz++) {
+                    BlockSet blocks = new BlockSet();
+                    blocks.add(new BlockEntry(centre.offset(dx, 0, dz)));
+                    radial.processBlocks(blocks, player, BuildPipeline.BuildState.PLACING);
+                    Set<BlockPos> expected = Set.of(centre.offset(dx, 0, dz), centre.offset(-dz, 0, dx),
+                            centre.offset(-dx, 0, -dz), centre.offset(dz, 0, -dx));
+                    expect(blocks.keySet().equals(expected),
+                            "Offset " + dx + "," + dz + " around " + centre.toShortString() + " gave " + blocks.keySet());
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Actions
+    // -------------------------------------------------------------------------
+
+    private void hold(ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+    }
+
+    private void track(BlockPos pos) {
+        PlacedBlockTracker.trackAll(player.getUUID(), helper.getLevel().dimension(), List.of(helper.absolutePos(pos)));
+    }
+
+    private void place(BuildModeEnum mode, BlockPos first, BlockPos second, ReplaceMode replaceMode) {
+        BlockPos start = helper.absolutePos(first);
+        PacketHandler.handlePlaceBuildMode(new PlaceBuildModePacket(mode, start, helper.absolutePos(second), null,
+                Direction.UP, Vec3.atBottomCenterOf(start), ActionEnum.FULL, ActionEnum.CUBE_FULL,
+                ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER, replaceMode, false), player);
+    }
+
+    private void breakBlocks(BuildModeEnum mode, BlockPos first, BlockPos second) {
+        PacketHandler.handleBreakBuildMode(new BreakBuildModePacket(mode, helper.absolutePos(first),
+                helper.absolutePos(second), null, ActionEnum.FULL, ActionEnum.CUBE_FULL,
+                ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER, false), player);
+    }
+
+    private void undo() {
+        PacketHandler.handleUndo(player);
+    }
+
+    private void redo() {
+        PacketHandler.handleRedo(player);
+    }
+
+    private static ItemStack filledShulker() {
+        ItemStack shulker = new ItemStack(Items.SHULKER_BOX);
+        shulker.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(
+                NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.DIAMOND, 7))));
+        return shulker;
+    }
+
+    // -------------------------------------------------------------------------
+    // Checks
+    // -------------------------------------------------------------------------
+
+    private void expect(boolean condition, String message) {
+        if (!condition) throw new IllegalStateException(message);
+    }
+
+    private void expectBlock(BlockPos pos, Block block) {
+        Block actual = helper.getBlockState(pos).getBlock();
+        expect(actual == block, "Expected " + block + " at " + pos.toShortString() + ", found " + actual);
+    }
+
+    private void expectItems(Item item, int count) {
+        int actual = player.getInventory().countItem(item);
+        expect(actual == count, "Expected " + count + "x " + item + " in the inventory, found " + actual);
+    }
+
+    private void expectFilledShulkers(int count) {
+        int actual = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.is(Items.SHULKER_BOX) && stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                    .nonEmptyItems().iterator().hasNext()) actual += stack.getCount();
+        }
+        expect(actual == count, "Expected " + count + " filled shulker boxes, found " + actual);
+    }
+}
