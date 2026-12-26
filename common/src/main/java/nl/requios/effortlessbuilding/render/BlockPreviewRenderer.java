@@ -26,6 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.resources.ResourceLocation;
+import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.buildmode.BuildModes;
@@ -173,6 +174,11 @@ public class BlockPreviewRenderer {
         // Pass 3: wireframe as camera-facing quads (GL lineWidth is unreliable on most drivers).
         float outlineWidth = 0.02f; // half-width in world units
         int oR = 255, oG = isBreaking ? 0 : 255, oB = isBreaking ? 0 : 255;
+        if (BuildAnchor.isActive()) {
+            // Gold while placing, orange while breaking: pinned to the world.
+            oG = isBreaking ? 110 : 190;
+            oB = 0;
+        }
 
         // Separate valid positions from missing positions for different edge colors
         Set<BlockPos> missingSet = BuildPipelineClient.ITEM_USAGE.missingPositions;
