@@ -56,3 +56,25 @@ loom {
         }
     }
 }
+
+// In-game tests, shared with the other loaders. Run with: gradlew :fabric:runGametest
+sourceSets {
+    gametest {
+        java.srcDir project(':common').file('src/gametest/java')
+        resources.srcDir project(':common').file('src/gametest/resources')
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+loom {
+    runs {
+        gametest {
+            server()
+            setConfigName('Fabric Game Tests')
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest/report.xml"
+            runDir('build/gametest')
+        }
+    }
+}

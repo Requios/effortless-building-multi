@@ -1,0 +1,14 @@
+{
+    "schemaVersion": 1,
+    "id": "effortlessbuilding_gametest",
+    "version": "1.0.0",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "nl.requios.effortlessbuilding.gametest.FabricGameTests"
+        ],
+        "fabric-gametest": [
+            "nl.requios.effortlessbuilding.gametest.FabricGameTests"
+        ]
+    }
+}
