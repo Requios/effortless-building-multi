@@ -19,8 +19,21 @@ public class ServerConfigStorage {
                 .resolve("server_config.json");
     }
 
+    /**
+     * Settings for worlds that have no config of their own yet. Lets modpacks and servers ship
+     * their own defaults: {@code <gameDir>/config/effortlessbuilding-server-defaults.json}.
+     * The format is that of a world's {@code server_config.json}. The file is never created by the mod,
+     * so that worlds without it keep following the built-in defaults.
+     */
+    private static Path defaultsFile() {
+        return Path.of("config", Constants.MOD_ID + "-server-defaults.json");
+    }
+
     public static void load(MinecraftServer server) {
         Path file = configFile(server);
+        if (!Files.exists(file)) {
+            file = defaultsFile();
+        }
         if (!Files.exists(file)) {
             ServerConfig.INSTANCE.reset();
             return;
