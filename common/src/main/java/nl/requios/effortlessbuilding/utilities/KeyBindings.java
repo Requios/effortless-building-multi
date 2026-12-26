@@ -8,6 +8,8 @@ import org.lwjgl.sdl.SDLMouse;
 
 import java.nio.FloatBuffer;
 
+import java.util.List;
+
 /**
  * Central holder for all mod keybindings.
  * Instances are created here; loader-specific code registers them.
@@ -40,6 +42,53 @@ public class KeyBindings {
             InputConstants.KEY_Y,
             CATEGORY
     );
+
+    // Pin the preview in place, and move it around while pinned.
+    public static KeyMapping anchor = new KeyMapping(
+            "key.effortlessbuilding.anchor",
+            InputConstants.KEY_NUMPADENTER,
+            CATEGORY
+    );
+
+    public static KeyMapping nudgeForward = new KeyMapping(
+            "key.effortlessbuilding.nudge_forward",
+            InputConstants.KEY_UP,
+            CATEGORY
+    );
+
+    public static KeyMapping nudgeBack = new KeyMapping(
+            "key.effortlessbuilding.nudge_back",
+            InputConstants.KEY_DOWN,
+            CATEGORY
+    );
+
+    public static KeyMapping nudgeLeft = new KeyMapping(
+            "key.effortlessbuilding.nudge_left",
+            InputConstants.KEY_LEFT,
+            CATEGORY
+    );
+
+    public static KeyMapping nudgeRight = new KeyMapping(
+            "key.effortlessbuilding.nudge_right",
+            InputConstants.KEY_RIGHT,
+            CATEGORY
+    );
+
+    public static KeyMapping nudgeUp = new KeyMapping(
+            "key.effortlessbuilding.nudge_up",
+            InputConstants.KEY_PAGEUP,
+            CATEGORY
+    );
+
+    public static KeyMapping nudgeDown = new KeyMapping(
+            "key.effortlessbuilding.nudge_down",
+            InputConstants.KEY_PAGEDOWN,
+            CATEGORY
+    );
+
+    /** All keybindings, for the loaders to register. */
+    public static final List<KeyMapping> ALL = List.of(openRadialMenu, openModifiersScreen, undo, redo,
+            anchor, nudgeForward, nudgeBack, nudgeLeft, nudgeRight, nudgeUp, nudgeDown);
 
     /**
      * Checks if the physical key bound to a KeyMapping is currently held down.

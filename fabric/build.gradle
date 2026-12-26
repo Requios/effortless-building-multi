@@ -85,5 +85,13 @@ loom {
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest/report.xml"
             runDir('build/gametest')
         }
+        // Plays in a real client window, and takes screenshots. Run with: gradlew :fabric:runClientGametest
+        clientGametest {
+            client()
+            setConfigName('Fabric Client Game Tests')
+            source sourceSets.gametest
+            vmArg '-Dfabric.client.gametest'
+            runDir('build/clientGametest')
+        }
     }
 }

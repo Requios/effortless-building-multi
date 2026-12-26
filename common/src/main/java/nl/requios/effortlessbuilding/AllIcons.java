@@ -23,7 +23,8 @@ public class AllIcons {
     I_REPLACE_OFFHAND_FILTERED = next(),
     I_PROTECT_TILE_ENTITIES = next(),
     I_CLIENT_SETTINGS = next(),
-    I_SERVER_SETTINGS = next();
+    I_SERVER_SETTINGS = next(),
+    I_ANCHOR = next();
 
 
     public static final AllIcons
