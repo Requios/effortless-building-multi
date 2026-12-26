@@ -19,7 +19,16 @@ import nl.requios.effortlessbuilding.compat.ae2.AE2Integration;
 public class InventoryHelper {
 
     /**
-     * Counts how many of the given item the player has across their entire inventory,
+     * Whether a stack may be used up as anonymous building material. Stacks that carry their own
+     * data (a filled shulker box, an upgraded backpack, a renamed block) are not interchangeable
+     * with plain copies, so they are never counted or consumed in bulk.
+     */
+    private static boolean isBuildingMaterial(ItemStack stack, Item item) {
+        return stack.is(item) && stack.getComponentsPatch().isEmpty();
+    }
+
+    /**
+     * Counts how many plain copies of the given item the player has across their entire inventory,
      * including main hand, off hand, and all inventory slots.
      */
     public static int findTotalItemsInInventory(Player player, Item item) {
@@ -27,7 +36,7 @@ public class InventoryHelper {
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (stack.is(item)) {
+            if (isBuildingMaterial(stack, item)) {
                 total += stack.getCount();
             }
         }
@@ -47,7 +56,7 @@ public class InventoryHelper {
 
         // Drain main hand first
         ItemStack mainHand = player.getMainHandItem();
-        if (mainHand.is(item)) {
+        if (isBuildingMaterial(mainHand, item)) {
             int take = Math.min(remaining, mainHand.getCount());
             mainHand.shrink(take);
             remaining -= take;
@@ -57,7 +66,7 @@ public class InventoryHelper {
         // Then search the rest of inventory
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (stack.is(item)) {
+            if (isBuildingMaterial(stack, item)) {
                 int take = Math.min(remaining, stack.getCount());
                 stack.shrink(take);
                 remaining -= take;
@@ -69,22 +78,50 @@ public class InventoryHelper {
     }
 
     /**
-     * Gives {@code count} items to the player. Adds to inventory first;
+     * Removes {@code count} items from the player's inventory and returns them, including any data they
+     * carry. Plain copies are preferred; a customised stack is only used if there are too few of those.
+     *
+     * @return the removed items, or an empty stack (with the inventory untouched) if the player has too few
+     */
+    public static ItemStack takeForPlacement(Player player, Item item, int count) {
+        if (findTotalItemsInInventory(player, item) >= count) {
+            consumeItems(player, item, count);
+            return new ItemStack(item, count);
+        }
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.is(item) && !stack.getComponentsPatch().isEmpty() && stack.getCount() >= count) {
+                return stack.split(count);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * Gives {@code count} plain items to the player. Adds to inventory first;
      * any overflow is dropped at the player's feet.
      */
     public static void giveOrDropItems(Player player, Item item, int count) {
         if (count <= 0) return;
-        int remaining = count;
-        while (remaining > 0) {
-            int batchSize = Math.min(remaining, item.getDefaultMaxStackSize());
-            ItemStack stack = new ItemStack(item, batchSize);
-            if (!player.getInventory().add(stack)) {
-                // Inventory full — drop remainder at feet
+        giveOrDropStack(player, new ItemStack(item, count));
+    }
+
+    /**
+     * Gives a stack to the player with all of its data intact. Adds to inventory first;
+     * any overflow is dropped at the player's feet.
+     */
+    public static void giveOrDropStack(Player player, ItemStack items) {
+        ItemStack remaining = items.copy();
+        while (!remaining.isEmpty()) {
+            ItemStack stack = remaining.split(remaining.getMaxStackSize());
+            // add() also reports success when only part of the stack fitted, so look at what is left.
+            player.getInventory().add(stack);
+            if (!stack.isEmpty()) {
                 ItemEntity drop = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
                 drop.setNoPickUpDelay();
                 player.level().addFreshEntity(drop);
             }
-            remaining -= batchSize;
         }
     }
 
@@ -157,7 +194,7 @@ public class InventoryHelper {
     public static int findTotalItemsWithNetwork(Player player, Item item) {
         int inventoryCount = findTotalItemsInInventory(player, item);
         int networkCount = AE2Integration.countOnNetwork(player, item);
-        return inventoryCount + networkCount;
+        return (int) Math.min(Integer.MAX_VALUE, (long) inventoryCount + networkCount);
     }
 
     /**
