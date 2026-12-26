@@ -128,9 +128,9 @@
   "effortlessbuilding.tooltip.scroll_to_adjust": "Scroll to adjust",
   "effortlessbuilding.tooltip.set_to_player_position": "Set to player position",
 
-  "effortlessbuilding.feedback.placing": "Left-click to cancel, Right-click to place",
-  "effortlessbuilding.feedback.interacting": "Left-click to cancel, Right-click to interact",
-  "effortlessbuilding.feedback.breaking": "Left-click to break, Right-click to cancel",
+  "effortlessbuilding.feedback.placing": "Left-click to %s, Right-click to %s",
+  "effortlessbuilding.feedback.interacting": "Left-click to %s, Right-click to %s",
+  "effortlessbuilding.feedback.breaking": "Left-click to %s, Right-click to %s",
   "effortlessbuilding.feedback.cancel": "cancel",
   "effortlessbuilding.feedback.place": "place",
   "effortlessbuilding.feedback.interact": "interact",

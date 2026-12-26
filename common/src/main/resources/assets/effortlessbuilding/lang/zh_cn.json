@@ -128,9 +128,9 @@
   "effortlessbuilding.tooltip.scroll_to_adjust": "滚动以调整",
   "effortlessbuilding.tooltip.set_to_player_position": "设为玩家位置",
 
-  "effortlessbuilding.feedback.placing": "左键点击取消，右键点击放置",
-  "effortlessbuilding.feedback.interacting": "左键点击取消，右键点击交互",
-  "effortlessbuilding.feedback.breaking": "左键点击破坏，右键点击取消",
+  "effortlessbuilding.feedback.placing": "左键点击%s，右键点击%s",
+  "effortlessbuilding.feedback.interacting": "左键点击%s，右键点击%s",
+  "effortlessbuilding.feedback.breaking": "左键点击%s，右键点击%s",
   "effortlessbuilding.feedback.cancel": "取消",
   "effortlessbuilding.feedback.place": "放置",
   "effortlessbuilding.feedback.interact": "交互",
