@@ -9,6 +9,9 @@
         ],
         "fabric-gametest": [
             "nl.requios.effortlessbuilding.gametest.FabricGameTests"
+        ],
+        "fabric-client-gametest": [
+            "nl.requios.effortlessbuilding.gametest.ShapesClientTest"
         ]
     }
 }
