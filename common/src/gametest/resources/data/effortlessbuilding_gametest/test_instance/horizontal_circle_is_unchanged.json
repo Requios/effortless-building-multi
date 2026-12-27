@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuilding_gametest:horizontal_circle_is_unchanged",
+  "environment": "minecraft:default",
+  "structure": "effortlessbuilding_gametest:empty",
+  "max_ticks": 100
+}
