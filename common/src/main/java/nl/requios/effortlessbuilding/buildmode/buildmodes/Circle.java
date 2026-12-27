@@ -1,6 +1,7 @@
 package nl.requios.effortlessbuilding.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import nl.requios.effortlessbuilding.buildmode.ModeOptions;
@@ -10,6 +11,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Circle extends TwoClicksBuildMode {
+
+	/** A circle lying flat, or standing upright like a wall, depending on the ORIENTATION option. */
+	public static List<BlockPos> getOrientedCircleBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
+		if (!isVertical()) return getCircleBlocks(player, x1, y1, z1, x2, y2, z2);
+
+		// Calculate it lying flat, then tip it over.
+		List<BlockPos> list = new ArrayList<>();
+		if (getNormalAxis(x1, x2) == Direction.Axis.X) {
+			for (BlockPos pos : getCircleBlocks(player, y1, x1, z1, y2, x2, z2))
+				list.add(new BlockPos(pos.getY(), pos.getX(), pos.getZ()));
+		} else {
+			for (BlockPos pos : getCircleBlocks(player, x1, z1, y1, x2, z2, y2))
+				list.add(new BlockPos(pos.getX(), pos.getZ(), pos.getY()));
+		}
+		return list;
+	}
+
+	public static boolean isVertical() {
+		return ModeOptions.getOrientation() == ModeOptions.ActionEnum.VERTICAL;
+	}
+
+	/** The horizontal axis an upright circle faces, chosen the same way as for walls. */
+	public static Direction.Axis getNormalAxis(int x1, int x2) {
+		return x1 == x2 ? Direction.Axis.X : Direction.Axis.Z;
+	}
 
 	public static List<BlockPos> getCircleBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
 		List<BlockPos> list = new ArrayList<>();
@@ -29,7 +55,9 @@ public class Circle extends TwoClicksBuildMode {
 		float radiusX = Mth.abs(x2 - centerX);
 		float radiusZ = Mth.abs(z2 - centerZ);
 
-		if (ModeOptions.getFill() == ModeOptions.ActionEnum.FULL)
+		if (radiusX == 0 || radiusZ == 0) // One block wide: a straight line
+			Floor.addFloorBlocks(list, x1, x2, y1, z1, z2);
+		else if (ModeOptions.getFill() == ModeOptions.ActionEnum.FULL)
 			addCircleBlocks(list, x1, y1, z1, x2, y2, z2, centerX, centerZ, radiusX, radiusZ);
 		else
 			addHollowCircleBlocks(list, x1, y1, z1, x2, y2, z2, centerX, centerZ, radiusX, radiusZ);
@@ -79,11 +107,11 @@ public class Circle extends TwoClicksBuildMode {
 
 	@Override
 	protected BlockPos findSecondPos(Player player, BlockPos firstPos, boolean skipRaytrace) {
-		return Floor.findFloor(player, firstPos, skipRaytrace);
+		return isVertical() ? Wall.findWall(player, firstPos, skipRaytrace) : Floor.findFloor(player, firstPos, skipRaytrace);
 	}
 
 	@Override
 	protected List<BlockPos> getAllBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getCircleBlocks(player, x1, y1, z1, x2, y2, z2);
+		return getOrientedCircleBlocks(player, x1, y1, z1, x2, y2, z2);
 	}
 }

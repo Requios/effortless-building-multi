@@ -29,6 +29,8 @@ import org.jetbrains.annotations.Nullable;
  *   <li>{@link #hitFace} — the face of the block that was clicked; drives log axis, slab half, etc.</li>
  *   <li>{@link #hitLocation} — exact world hit point; Y fraction within the block drives slab top/bottom.</li>
  * </ul>
+ *
+ * <p>{@link #randomizerSeed} makes the randomizer tool pick the same blocks as in the preview.
  */
 public record PlaceBuildModePacket(
         BuildModeEnum buildMode,
@@ -41,8 +43,10 @@ public record PlaceBuildModePacket(
         ModeOptions.ActionEnum cubeFill,
         ModeOptions.ActionEnum raisedEdge,
         ModeOptions.ActionEnum circleStart,
+        ModeOptions.ActionEnum orientation,
         BuildSettings.ReplaceMode replaceMode,
-        boolean protectTileEntities
+        boolean protectTileEntities,
+        long randomizerSeed
 ) implements CustomPacketPayload {
 
     public static final Type<PlaceBuildModePacket> TYPE =
@@ -67,8 +71,10 @@ public record PlaceBuildModePacket(
         buf.writeVarInt(p.cubeFill.ordinal());
         buf.writeVarInt(p.raisedEdge.ordinal());
         buf.writeVarInt(p.circleStart.ordinal());
+        buf.writeVarInt(p.orientation.ordinal());
         buf.writeVarInt(p.replaceMode.ordinal());
         buf.writeBoolean(p.protectTileEntities);
+        buf.writeLong(p.randomizerSeed);
     }
 
     private static PlaceBuildModePacket decode(FriendlyByteBuf buf) {
@@ -82,11 +88,13 @@ public record PlaceBuildModePacket(
         ModeOptions.ActionEnum cubeFill = ModeOptions.ActionEnum.values()[buf.readVarInt()];
         ModeOptions.ActionEnum raisedEdge = ModeOptions.ActionEnum.values()[buf.readVarInt()];
         ModeOptions.ActionEnum circleStart = ModeOptions.ActionEnum.values()[buf.readVarInt()];
+        ModeOptions.ActionEnum orientation = ModeOptions.ActionEnum.values()[buf.readVarInt()];
         BuildSettings.ReplaceMode replaceMode = BuildSettings.ReplaceMode.values()[buf.readVarInt()];
         boolean protectTileEntities = buf.readBoolean();
+        long randomizerSeed = buf.readLong();
         return new PlaceBuildModePacket(buildMode, firstPos, secondPos, thirdPos,
-                hitFace, hitLocation, fill, cubeFill, raisedEdge, circleStart,
-                replaceMode, protectTileEntities);
+                hitFace, hitLocation, fill, cubeFill, raisedEdge, circleStart, orientation,
+                replaceMode, protectTileEntities, randomizerSeed);
     }
 
     @Override

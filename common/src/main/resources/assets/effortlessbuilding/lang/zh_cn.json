@@ -105,6 +105,11 @@
   "effortlessbuilding.action.circle_start": "起始点",
   "effortlessbuilding.action.start_center": "中心",
   "effortlessbuilding.action.start_corner": "角落",
+  "effortlessbuilding.action.orientation": "方向",
+  "effortlessbuilding.action.horizontal": "水平",
+  "effortlessbuilding.action.horizontal.description": "圆形平放，像地板一样。",
+  "effortlessbuilding.action.vertical": "垂直",
+  "effortlessbuilding.action.vertical.description": "圆形竖立，像墙一样。圆柱则向侧面延伸。",
 
   "effortlessbuilding.message.undo": "撤销：恢复了 %s 个方块",
   "effortlessbuilding.message.redo": "重做：重新放置了 %s 个方块",

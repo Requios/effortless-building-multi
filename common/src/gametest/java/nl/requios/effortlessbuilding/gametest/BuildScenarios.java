@@ -4,10 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,7 +25,10 @@ import nl.requios.effortlessbuilding.buildmode.BuildSettings.ReplaceMode;
 import nl.requios.effortlessbuilding.buildmode.ModeOptions.ActionEnum;
 import nl.requios.effortlessbuilding.buildmode.buildmodes.Sphere;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
+import nl.requios.effortlessbuilding.buildpipeline.RandomizerSystem;
 import nl.requios.effortlessbuilding.config.ServerConfig;
+import nl.requios.effortlessbuilding.item.RandomizerToolData;
+import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.modifier.RadialMirrorModifier;
 import nl.requios.effortlessbuilding.network.BreakBuildModePacket;
 import nl.requios.effortlessbuilding.network.PacketHandler;
@@ -37,6 +42,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -76,6 +82,10 @@ public final class BuildScenarios {
         tests.put("protected_blocks_cannot_be_broken", BuildScenarios::protectedBlocksCannotBeBroken);
         tests.put("ellipsoid_surface_is_correct", BuildScenarios::ellipsoidSurfaceIsCorrect);
         tests.put("radial_mirror_is_symmetric", BuildScenarios::radialMirrorIsSymmetric);
+        tests.put("vertical_circle_stands_upright", BuildScenarios::verticalCircleStandsUpright);
+        tests.put("vertical_cylinder_extends_sideways", BuildScenarios::verticalCylinderExtendsSideways);
+        tests.put("horizontal_circle_is_unchanged", BuildScenarios::horizontalCircleIsUnchanged);
+        tests.put("randomizer_places_what_was_previewed", BuildScenarios::randomizerPlacesWhatWasPreviewed);
         return tests;
     }
 
@@ -310,6 +320,89 @@ public final class BuildScenarios {
         }
     }
 
+    private void verticalCircleStandsUpright() {
+        hold(new ItemStack(Items.STONE, 64));
+        // 5 wide and 5 high: everything but the corners.
+        placeCircle(BuildModeEnum.CIRCLE, A, A.offset(0, 4, 4), null, ActionEnum.VERTICAL);
+        expectDisc((a, b) -> A.offset(0, a, b));
+        undo();
+        placeCircle(BuildModeEnum.CIRCLE, A, A.offset(4, 4, 0), null, ActionEnum.VERTICAL);
+        expectDisc((a, b) -> A.offset(a, b, 0));
+        undo();
+        // One block wide: a straight pillar rather than nothing at all.
+        placeCircle(BuildModeEnum.CIRCLE, A, A.offset(0, 3, 0), null, ActionEnum.VERTICAL);
+        for (int y = 0; y < 4; y++) expectBlock(A.offset(0, y, 0), Blocks.STONE);
+        expectItems(Items.STONE, 60);
+    }
+
+    private void verticalCylinderExtendsSideways() {
+        hold(new ItemStack(Items.STONE, 64));
+        player.getInventory().add(new ItemStack(Items.STONE, 64));
+        placeCircle(BuildModeEnum.CYLINDER, A, A.offset(0, 4, 4), A.offset(3, 4, 4), ActionEnum.VERTICAL);
+        for (int x = 0; x < 4; x++) {
+            int depth = x;
+            expectDisc((a, b) -> A.offset(depth, a, b));
+        }
+        expectBlock(A.offset(4, 2, 2), Blocks.AIR);
+        undo();
+        placeCircle(BuildModeEnum.CYLINDER, A, A.offset(4, 4, 0), A.offset(4, 4, 2), ActionEnum.VERTICAL);
+        for (int z = 0; z < 3; z++) {
+            int depth = z;
+            expectDisc((a, b) -> A.offset(a, b, depth));
+        }
+        expectBlock(A.offset(2, 2, 3), Blocks.AIR);
+    }
+
+    private void horizontalCircleIsUnchanged() {
+        hold(new ItemStack(Items.STONE, 64));
+        placeCircle(BuildModeEnum.CIRCLE, A, A.offset(4, 0, 4), null, ActionEnum.HORIZONTAL);
+        expectDisc((a, b) -> A.offset(a, 0, b));
+        for (BlockPos pos : BlockPos.betweenClosed(A.above(), A.offset(4, 1, 4))) expectBlock(pos, Blocks.AIR);
+    }
+
+    private void randomizerPlacesWhatWasPreviewed() {
+        Item tool = BuiltInRegistries.ITEM.stream().filter(RandomizerToolItem.class::isInstance).findFirst().orElseThrow();
+        ItemStack stack = new ItemStack(tool);
+        RandomizerToolData.setConfiguration(stack, List.of(Items.STONE, Items.DIRT, Items.OAK_PLANKS), List.of(1, 1, 1));
+        hold(stack);
+        player.getInventory().add(new ItemStack(Items.STONE, 64));
+        player.getInventory().add(new ItemStack(Items.DIRT, 64));
+        player.getInventory().add(new ItemStack(Items.OAK_PLANKS, 64));
+
+        Map<BlockPos, Block> first = null;
+        for (long seed : new long[]{1, 1, 2}) {
+            // What the client shows for this seed, for a part of the shape and for the whole.
+            Map<BlockPos, Block> part = previewRandomizer(seed, A.offset(2, 0, 4));
+            Map<BlockPos, Block> whole = previewRandomizer(seed, A.offset(4, 0, 4));
+            part.forEach((pos, block) -> expect(whole.get(pos) == block, "Preview changed while the shape grew"));
+
+            BlockPos start = helper.absolutePos(A);
+            PacketHandler.handlePlaceBuildMode(new PlaceBuildModePacket(BuildModeEnum.FLOOR, start,
+                    helper.absolutePos(A.offset(4, 0, 4)), null, Direction.UP, Vec3.atBottomCenterOf(start),
+                    ActionEnum.FULL, ActionEnum.CUBE_FULL, ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER,
+                    ActionEnum.HORIZONTAL, ReplaceMode.ONLY_AIR, false, seed), player);
+            whole.forEach((pos, block) -> expect(helper.getLevel().getBlockState(pos).is(block),
+                    "Placed something else than previewed at " + pos.toShortString()));
+            undo();
+
+            if (first == null) first = whole;
+            else expect(first.equals(whole) == (seed == 1), "Seed " + seed + " gave the wrong mix");
+        }
+    }
+
+    private Map<BlockPos, Block> previewRandomizer(long seed, BlockPos end) {
+        BlockSet blocks = new BlockSet();
+        for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(A), helper.absolutePos(end))) {
+            blocks.add(new BlockEntry(pos.immutable()));
+        }
+        RandomizerSystem.setSeed(seed);
+        RandomizerSystem.INSTANCE.processBlocks(blocks, player, BuildPipeline.BuildState.PLACING);
+        RandomizerSystem.clearSeed();
+        Map<BlockPos, Block> result = new LinkedHashMap<>();
+        blocks.forEach((pos, entry) -> result.put(pos, ((BlockItem) entry.item).getBlock()));
+        return result;
+    }
+
     // -------------------------------------------------------------------------
     // Actions
     // -------------------------------------------------------------------------
@@ -326,13 +419,21 @@ public final class BuildScenarios {
         BlockPos start = helper.absolutePos(first);
         PacketHandler.handlePlaceBuildMode(new PlaceBuildModePacket(mode, start, helper.absolutePos(second), null,
                 Direction.UP, Vec3.atBottomCenterOf(start), ActionEnum.FULL, ActionEnum.CUBE_FULL,
-                ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER, replaceMode, false), player);
+                ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER, ActionEnum.HORIZONTAL, replaceMode, false, 0L), player);
+    }
+
+    private void placeCircle(BuildModeEnum mode, BlockPos first, BlockPos second, BlockPos third, ActionEnum orientation) {
+        BlockPos start = helper.absolutePos(first);
+        PacketHandler.handlePlaceBuildMode(new PlaceBuildModePacket(mode, start, helper.absolutePos(second),
+                third == null ? null : helper.absolutePos(third), Direction.UP, Vec3.atBottomCenterOf(start),
+                ActionEnum.FULL, ActionEnum.CUBE_FULL, ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER,
+                orientation, ReplaceMode.ONLY_AIR, false, 0L), player);
     }
 
     private void breakBlocks(BuildModeEnum mode, BlockPos first, BlockPos second) {
         PacketHandler.handleBreakBuildMode(new BreakBuildModePacket(mode, helper.absolutePos(first),
                 helper.absolutePos(second), null, ActionEnum.FULL, ActionEnum.CUBE_FULL,
-                ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER, false), player);
+                ActionEnum.SHORT_EDGE, ActionEnum.CIRCLE_START_CORNER, ActionEnum.HORIZONTAL, false), player);
     }
 
     private void undo() {
@@ -361,6 +462,16 @@ public final class BuildScenarios {
     private void expectBlock(BlockPos pos, Block block) {
         Block actual = helper.getBlockState(pos).getBlock();
         expect(actual == block, "Expected " + block + " at " + pos.toShortString() + ", found " + actual);
+    }
+
+    /** Expects a filled 5x5 stone circle: a square without its corners. */
+    private void expectDisc(BiFunction<Integer, Integer, BlockPos> position) {
+        for (int a = 0; a < 5; a++) {
+            for (int b = 0; b < 5; b++) {
+                boolean corner = a % 4 == 0 && b % 4 == 0;
+                expectBlock(position.apply(a, b), corner ? Blocks.AIR : Blocks.STONE);
+            }
+        }
     }
 
     private void expectItems(Item item, int count) {
