@@ -15,8 +15,7 @@ import java.util.List;
  */
 public class KeyBindings {
 
-    public static final KeyMapping.Category CATEGORY =
-            KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "keybindings"));
+    public static final String CATEGORY = "key.categories.effortlessbuilding";
 
     public static KeyMapping openRadialMenu = new KeyMapping(
             "key.effortlessbuilding.open_radial_menu",
@@ -109,9 +108,9 @@ public class KeyBindings {
         // GLFW logs an error for every query of a key that does not exist, so skip unbound keys.
         if (key.equals(InputConstants.UNKNOWN)) return false;
 
-        var window = Minecraft.getInstance().getWindow();
+        long window = Minecraft.getInstance().getWindow().getWindow();
         if (key.getType() == InputConstants.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(window.handle(), key.getValue()) == GLFW.GLFW_PRESS;
+            return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
         }
         return InputConstants.isKeyDown(window, key.getValue());
     }

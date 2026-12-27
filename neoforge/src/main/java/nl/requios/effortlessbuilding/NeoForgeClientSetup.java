@@ -67,14 +67,14 @@ public class NeoForgeClientSetup {
             // Undo/redo keybindings — require Ctrl held
             Minecraft mc = Minecraft.getInstance();
             while (KeyBindings.undo.consumeClick()) {
-                if (InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                        || InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+                if (InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
+                        || InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
                     PacketHandler.sendToServer(new UndoPacket());
                 }
             }
             while (KeyBindings.redo.consumeClick()) {
-                if (InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                        || InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+                if (InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
+                        || InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
                     PacketHandler.sendToServer(new RedoPacket());
                 }
             }
@@ -128,7 +128,7 @@ public class NeoForgeClientSetup {
 
         @SubscribeEvent
         public static void onRenderLevel(RenderLevelStageEvent.AfterEntities event) {
-            var camPos = event.getLevelRenderState().cameraRenderState.pos;
+            var camPos = event.getCamera().getPosition();
             var bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
             RenderHandler.onRenderLevel(event.getPoseStack(), bufferSource,
                     camPos.x, camPos.y, camPos.z);

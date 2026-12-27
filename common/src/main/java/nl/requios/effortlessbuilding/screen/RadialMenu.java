@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
@@ -422,10 +421,10 @@ public class RadialMenu extends Screen {
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean flag) {
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		performAction(true);
 
-		return super.mouseClicked(event, flag);
+		return super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override

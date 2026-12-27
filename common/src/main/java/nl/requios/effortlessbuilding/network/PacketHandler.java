@@ -464,7 +464,7 @@ public class PacketHandler {
      */
     public static void handleUpdateServerConfig(UpdateServerConfigC2SPacket packet, ServerPlayer player) {
         // The radial menu offers these settings to anyone in their own singleplayer world, cheats or not.
-        if (!player.hasPermissions(2) && !player.level().getServer().isSingleplayerOwner(player.nameAndId())) {
+        if (!player.hasPermissions(2) && !player.level().getServer().isSingleplayerOwner(player.getGameProfile())) {
             player.displayClientMessage(
                     Component.translatable("effortlessbuilding.message.not_operator"), false);
             return;

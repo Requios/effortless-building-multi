@@ -67,12 +67,12 @@ public class RadialMenuGuiElement implements GuiElementRenderState {
     }
 
     @Override
-    public void buildVertices(VertexConsumer consumer) {
+    public void buildVertices(VertexConsumer consumer, float depth) {
         for (Quad q : quads) {
-            consumer.addVertexWith2DPose(pose, q.x0, q.y0).setUv(0, 0).setColor(q.color);
-            consumer.addVertexWith2DPose(pose, q.x1, q.y1).setUv(0, 1).setColor(q.color);
-            consumer.addVertexWith2DPose(pose, q.x2, q.y2).setUv(1, 1).setColor(q.color);
-            consumer.addVertexWith2DPose(pose, q.x3, q.y3).setUv(1, 0).setColor(q.color);
+            consumer.addVertexWith2DPose(pose, q.x0, q.y0, depth).setUv(0, 0).setColor(q.color);
+            consumer.addVertexWith2DPose(pose, q.x1, q.y1, depth).setUv(0, 1).setColor(q.color);
+            consumer.addVertexWith2DPose(pose, q.x2, q.y2, depth).setUv(1, 1).setColor(q.color);
+            consumer.addVertexWith2DPose(pose, q.x3, q.y3, depth).setUv(1, 0).setColor(q.color);
         }
     }
 

@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import nl.requios.effortlessbuilding.modifier.*;
@@ -172,9 +171,7 @@ public class ModifiersScreen extends Screen {
     // =========================================================================
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean flag) {
-        double mouseX = event.x();
-        double mouseY = event.y();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (widgets.handleCheckboxClick(mouseX, mouseY)) return true;
 
         int px = panelX(), py = panelY();
@@ -192,7 +189,7 @@ public class ModifiersScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(event, flag);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

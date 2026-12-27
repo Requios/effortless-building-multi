@@ -65,7 +65,7 @@ public class EffortlessBuilding {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(RANDOMIZER_TOOL);
         });
 
-        if (FMLEnvironment.getDist().isClient()) {
+        if (FMLEnvironment.dist.isClient()) {
             NeoForgeConfigScreenRegistrar.register(modContainer);
         }
 
