@@ -23,6 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import nl.requios.effortlessbuilding.Constants;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
+import nl.requios.effortlessbuilding.compat.opac.OpenPartiesIntegration;
 
 import nl.requios.effortlessbuilding.buildmode.BuildSettings;
 import nl.requios.effortlessbuilding.config.ServerConfig;
@@ -284,7 +285,7 @@ public class PacketHandler {
             net.minecraft.world.level.Level worldLevel = level;
             for (var mapEntry : blockSet.validEntries()) {
                 BlockPos pos = mapEntry.getKey();
-                if (!level.mayInteract(player, pos)) continue;
+                if (!level.mayInteract(player, pos) || !OpenPartiesIntegration.mayBuild(level, player, pos)) continue;
                 BlockState oldState = level.getBlockState(pos);
 
                 Vec3 localHit = new Vec3(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
@@ -320,7 +321,7 @@ public class PacketHandler {
     private static boolean placeBlock(ServerLevel level, ServerPlayer player, BlockPos pos,
                                       BlockState oldState, BlockState newState, Direction face) {
         if (oldState == newState) return false;
-        if (!level.mayInteract(player, pos)) return false;
+        if (!level.mayInteract(player, pos) || !OpenPartiesIntegration.mayBuild(level, player, pos)) return false;
 
         boolean displaces = !oldState.canBeReplaced();
         if (displaces && !Services.PLATFORM.canBreakBlock(level, player, pos, oldState)) return false;
