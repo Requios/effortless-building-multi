@@ -56,6 +56,28 @@ public class ShapesClientTest implements FabricClientGameTest {
             placeAndCheck(context, cylinder, "vertical cylinder");
             context.runOnClient(mc -> ModeOptions.performAction(mc.player, ActionEnum.HORIZONTAL));
 
+            // From a circle on the ground, up to a point.
+            context.runOnClient(mc -> BuildModes.CLIENT.setBuildMode(BuildModeEnum.CONE));
+            context.getInput().lookAt(20, 20);
+            context.waitTicks(3);
+            click(context);
+            context.getInput().lookAt(-25, 9);
+            context.waitTicks(3);
+            int circle2 = preview(context).size();
+            click(context);
+            context.getInput().lookAt(-25, -25);
+            context.waitTicks(3);
+            Map<BlockPos, Block> cone = preview(context);
+            expect(cone.size() > circle2, "Cone did not get higher: " + circle2 + " -> " + cone.size());
+            context.takeScreenshot("cone");
+            context.getInput().holdAlt();
+            context.waitTicks(10);
+            context.takeScreenshot("cone_menu");
+            context.getInput().setCursorPos(5, 5);
+            context.getInput().releaseAlt();
+            context.waitTicks(5);
+            placeAndCheck(context, cone, "cone");
+
             world.getServer().runCommand("item replace entity @a weapon.mainhand with effortlessbuilding:randomizer_tool"
                     + "[custom_data={RandomizerBlocks:[\"minecraft:stone\",\"minecraft:oak_planks\",\"minecraft:bricks\"],"
                     + "RandomizerRatios:[I;1,1,1]}]");
