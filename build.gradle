@@ -9,6 +9,7 @@ plugins {
 
 forgix {
     destinationDirectory = layout.projectDirectory.dir("build/libs/merged")
+    archiveBaseName = mod_id
     archiveClassifier = ""
     archiveVersion = "${version}+${project.property('minecraft_version')}"
 
