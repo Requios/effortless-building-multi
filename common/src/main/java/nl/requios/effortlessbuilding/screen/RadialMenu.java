@@ -10,7 +10,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.server.permissions.Permissions;
 import nl.requios.effortlessbuilding.AllIcons;
 import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
 import nl.requios.effortlessbuilding.buildmode.BuildModes;
@@ -138,8 +137,7 @@ public class RadialMenu extends Screen {
 		buttons.add(new MenuButton(ActionEnum.REDO, -buttonDistance, -13, Direction.UP));
 
 		// Server config button — only visible to operators, and to the owner of a singleplayer world
-		if (minecraft.hasSingleplayerServer() || minecraft.player != null
-				&& minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+		if (ServerConfigScreen.canEdit()) {
 			buttons.add(new MenuButton(ActionEnum.OPEN_SERVER_CONFIG, -buttonDistance - 52, 13, Direction.DOWN));
 		}
 
@@ -458,8 +456,7 @@ public class RadialMenu extends Screen {
 			}
 
 			if (action == ActionEnum.OPEN_SERVER_CONFIG) {
-				if (minecraft.hasSingleplayerServer() || (minecraft.player != null
-						&& minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))) {
+				if (ServerConfigScreen.canEdit()) {
 					performedActionUsingMouse = true;
 					minecraft.setScreen(new ServerConfigScreen());
 				} else if (minecraft.player != null) {
