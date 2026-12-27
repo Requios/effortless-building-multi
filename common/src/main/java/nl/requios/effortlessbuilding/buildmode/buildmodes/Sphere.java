@@ -1,7 +1,6 @@
 package nl.requios.effortlessbuilding.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import nl.requios.effortlessbuilding.buildmode.ModeOptions;
 import nl.requios.effortlessbuilding.buildmode.ThreeClicksBuildMode;
@@ -12,86 +11,38 @@ import java.util.List;
 public class Sphere extends ThreeClicksBuildMode {
 
 	public static List<BlockPos> getSphereBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		List<BlockPos> list = new ArrayList<>();
-
-		float centerX = x1;
-		float centerY = y1;
-		float centerZ = z1;
-
 		//Adjust for CIRCLE_START
-		if (ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER) {
-			centerX = x1 + (x2 - x1) / 2f;
-			centerY = y1 + (y3 - y1) / 2f;
-			centerZ = z1 + (z2 - z1) / 2f;
-		} else {
-			x1 = (int) (centerX - (x2 - centerX));
-			y1 = (int) (centerY - (y3 - centerY));
-			z1 = (int) (centerZ - (z2 - centerZ));
+		if (ModeOptions.getCircleStart() != ModeOptions.ActionEnum.CIRCLE_START_CORNER) {
+			x1 -= x2 - x1;
+			y1 -= y3 - y1;
+			z1 -= z2 - z1;
 		}
 
-		float radiusX = Mth.abs(x2 - centerX);
-		float radiusY = Mth.abs(y3 - centerY);
-		float radiusZ = Mth.abs(z2 - centerZ);
+		boolean hollow = ModeOptions.getFill() != ModeOptions.ActionEnum.FULL;
+		int stepX = x1 < x2 ? 1 : -1;
+		int stepY = y1 < y3 ? 1 : -1;
+		int stepZ = z1 < z2 ? 1 : -1;
+		RoundAxis axisX = new RoundAxis(Math.abs(x2 - x1) + 1);
+		RoundAxis axisY = new RoundAxis(Math.abs(y3 - y1) + 1);
+		RoundAxis axisZ = new RoundAxis(Math.abs(z2 - z1) + 1);
 
-		if (ModeOptions.getFill() == ModeOptions.ActionEnum.FULL)
-			addSphereBlocks(list, x1, y1, z1, x3, y3, z3, centerX, centerY, centerZ, radiusX, radiusY, radiusZ);
-		else
-			addHollowSphereBlocks(list, x1, y1, z1, x3, y3, z3, centerX, centerY, centerZ, radiusX, radiusY, radiusZ);
+		List<BlockPos> list = new ArrayList<>();
+		for (int i = 0; i <= Math.abs(x2 - x1); i++) {
+			for (int k = 0; k <= Math.abs(z2 - z1); k++) {
+				double distanceXZ = axisX.distance(i) + axisZ.distance(k);
+				for (int j = 0; j <= Math.abs(y3 - y1); j++) {
+					if (!RoundAxis.isInside(distanceXZ, axisY.distance(j))) continue;
 
+					// Hollow keeps every block with a neighbour outside. One layer high it is a hollow circle.
+					if (hollow && (y1 == y3 || RoundAxis.isInside(distanceXZ, axisY.outerDistance(j)))
+							&& RoundAxis.isInside(axisX.outerDistance(i) + axisZ.distance(k), axisY.distance(j))
+							&& RoundAxis.isInside(axisX.distance(i) + axisZ.outerDistance(k), axisY.distance(j))) continue;
+
+					list.add(new BlockPos(x1 + i * stepX, y1 + j * stepY, z1 + k * stepZ));
+				}
+			}
+		}
 		return list;
-	}
-
-	public static void addSphereBlocks(List<BlockPos> list, int x1, int y1, int z1, int x2, int y2, int z2,
-									   float centerX, float centerY, float centerZ, float radiusX, float radiusY, float radiusZ) {
-		for (int l = x1; x1 < x2 ? l <= x2 : l >= x2; l += x1 < x2 ? 1 : -1) {
-
-			for (int n = z1; z1 < z2 ? n <= z2 : n >= z2; n += z1 < z2 ? 1 : -1) {
-
-				for (int m = y1; y1 < y2 ? m <= y2 : m >= y2; m += y1 < y2 ? 1 : -1) {
-
-					float distance = distance(l, m, n, centerX, centerY, centerZ);
-					float radius = calculateSpheroidRadius(centerX, centerY, centerZ, radiusX, radiusY, radiusZ, l, m, n);
-					if (distance < radius + 0.4f)
-						list.add(new BlockPos(l, m, n));
-				}
-			}
-		}
-	}
-
-	public static void addHollowSphereBlocks(List<BlockPos> list, int x1, int y1, int z1, int x2, int y2, int z2,
-											 float centerX, float centerY, float centerZ, float radiusX, float radiusY, float radiusZ) {
-		for (int l = x1; x1 < x2 ? l <= x2 : l >= x2; l += x1 < x2 ? 1 : -1) {
-
-			for (int n = z1; z1 < z2 ? n <= z2 : n >= z2; n += z1 < z2 ? 1 : -1) {
-
-				for (int m = y1; y1 < y2 ? m <= y2 : m >= y2; m += y1 < y2 ? 1 : -1) {
-
-					float distance = distance(l, m, n, centerX, centerY, centerZ);
-					float radius = calculateSpheroidRadius(centerX, centerY, centerZ, radiusX, radiusY, radiusZ, l, m, n);
-					if (distance < radius + 0.4f && distance > radius - 0.6f)
-						list.add(new BlockPos(l, m, n));
-				}
-			}
-		}
-	}
-
-	private static float distance(float x1, float y1, float z1, float x2, float y2, float z2) {
-		return Mth.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1) + (z2 - z1) * (z2 - z1));
-	}
-
-	/** Distance from the centre to the surface of the ellipsoid, in the direction of the given block. */
-	public static float calculateSpheroidRadius(float centerX, float centerY, float centerZ, float radiusX, float radiusY, float radiusZ, int x, int y, int z) {
-		float distance = distance(x, y, z, centerX, centerY, centerZ);
-		if (distance == 0f) return Math.min(radiusX, Math.min(radiusY, radiusZ));
-
-		// A point lies on the surface when (dx/rx)^2 + (dy/ry)^2 + (dz/rz)^2 = 1.
-		float scale = Mth.sqrt(square(x - centerX, radiusX) + square(y - centerY, radiusY) + square(z - centerZ, radiusZ));
-		return distance / scale;
-	}
-
-	private static float square(float offset, float radius) {
-		if (offset == 0f) return 0f;
-		return (offset / radius) * (offset / radius);
 	}
 
 	@Override
