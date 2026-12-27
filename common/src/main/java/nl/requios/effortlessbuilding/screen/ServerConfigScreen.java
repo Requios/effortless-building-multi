@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.UpdateServerConfigC2SPacket;
@@ -89,6 +90,13 @@ public class ServerConfigScreen extends Screen {
     private int contentHeight;
     private int scrollOffset;
     private int maxScroll;
+
+    /** Operators can change these settings, and so can the owner of a singleplayer world. */
+    public static boolean canEdit() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.isLocalServer() || minecraft.player != null
+                && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    }
 
     public ServerConfigScreen() {
         super(Component.translatable("effortlessbuilding.screen.server_config"));
