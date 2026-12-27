@@ -108,7 +108,7 @@
   "effortlessbuilding.action.horizontal": "Horizontal",
   "effortlessbuilding.action.horizontal.description": "Le cercle est à plat, comme un sol.",
   "effortlessbuilding.action.vertical": "Vertical",
-  "effortlessbuilding.action.vertical.description": "Le cercle est debout, comme un mur. Un cylindre s’étend alors sur le côté.",
+  "effortlessbuilding.action.vertical.description": "Le cercle est debout, comme un mur. Un cylindre ou un cône s’étend alors sur le côté.",
 
   "effortlessbuilding.message.undo": "Annulé : %s blocs restaurés",
   "effortlessbuilding.message.redo": "Rétabli : %s blocs replacés",

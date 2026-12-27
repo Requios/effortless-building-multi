@@ -6,6 +6,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -22,7 +24,9 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
 import nl.requios.effortlessbuilding.buildmode.BuildSettings.ReplaceMode;
+import nl.requios.effortlessbuilding.buildmode.ModeOptions;
 import nl.requios.effortlessbuilding.buildmode.ModeOptions.ActionEnum;
+import nl.requios.effortlessbuilding.buildmode.buildmodes.Cone;
 import nl.requios.effortlessbuilding.buildmode.buildmodes.Sphere;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.RandomizerSystem;
@@ -33,15 +37,19 @@ import nl.requios.effortlessbuilding.modifier.RadialMirrorModifier;
 import nl.requios.effortlessbuilding.network.BreakBuildModePacket;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.PlaceBuildModePacket;
+import nl.requios.effortlessbuilding.platform.Services;
 import nl.requios.effortlessbuilding.utilities.BlockEntry;
 import nl.requios.effortlessbuilding.utilities.BlockSet;
 import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
 import nl.requios.effortlessbuilding.utilities.UndoManager;
+import org.apache.commons.lang3.function.TriFunction;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -86,6 +94,10 @@ public final class BuildScenarios {
         tests.put("vertical_cylinder_extends_sideways", BuildScenarios::verticalCylinderExtendsSideways);
         tests.put("horizontal_circle_is_unchanged", BuildScenarios::horizontalCircleIsUnchanged);
         tests.put("randomizer_places_what_was_previewed", BuildScenarios::randomizerPlacesWhatWasPreviewed);
+        tests.put("cone_narrows_to_a_point", BuildScenarios::coneNarrowsToAPoint);
+        tests.put("hollow_cone_has_no_gaps", BuildScenarios::hollowConeHasNoGaps);
+        tests.put("undo_respects_protection", BuildScenarios::undoRespectsProtection);
+        tests.put("claims_are_respected", BuildScenarios::claimsAreRespected);
         return tests;
     }
 
@@ -360,6 +372,128 @@ public final class BuildScenarios {
         for (BlockPos pos : BlockPos.betweenClosed(A.above(), A.offset(4, 1, 4))) expectBlock(pos, Blocks.AIR);
     }
 
+    private void coneNarrowsToAPoint() {
+        hold(new ItemStack(Items.STONE, 64));
+        // Pointing up, down and sideways: 21 + 5 + 1 blocks.
+        placeCircle(BuildModeEnum.CONE, A, A.offset(4, 0, 4), A.offset(4, 2, 4), ActionEnum.HORIZONTAL);
+        expectCone((a, b, layer) -> A.offset(a, layer, b));
+        undo();
+        BlockPos top = A.above(4);
+        placeCircle(BuildModeEnum.CONE, top, top.offset(4, 0, 4), top.offset(4, -2, 4), ActionEnum.HORIZONTAL);
+        expectCone((a, b, layer) -> top.offset(a, -layer, b));
+        undo();
+        placeCircle(BuildModeEnum.CONE, A, A.offset(0, 4, 4), A.offset(2, 4, 4), ActionEnum.VERTICAL);
+        expectCone((a, b, layer) -> A.offset(layer, a, b));
+        undo();
+        expectItems(Items.STONE, 64);
+
+        // An even width ends in four blocks, because there is no single middle.
+        placeCircle(BuildModeEnum.CONE, A, A.offset(3, 0, 3), A.offset(3, 3, 3), ActionEnum.HORIZONTAL);
+        for (BlockPos pos : BlockPos.betweenClosed(A.above(3), A.offset(3, 3, 3))) {
+            boolean middle = pos.getX() > A.getX() && pos.getX() < A.getX() + 3 && pos.getZ() > A.getZ() && pos.getZ() < A.getZ() + 3;
+            expectBlock(pos, middle ? Blocks.STONE : Blocks.AIR);
+        }
+    }
+
+    /** Every block of the full cone that can be seen from outside, other than from below, is also in the hollow one. */
+    private void hollowConeHasNoGaps() {
+        for (int size = 2; size <= 24; size++) {
+            for (int height = 1; height <= 24; height++) {
+                BlockPos second = new BlockPos(size, 0, size / 2 + 3);
+                Set<BlockPos> full = cone(second, height, ActionEnum.FULL);
+                Set<BlockPos> hollow = cone(second, height, ActionEnum.HOLLOW);
+                expect(full.containsAll(hollow), "Hollow cone sticks out");
+                for (BlockPos pos : full) {
+                    boolean visible = !full.contains(pos.above()) || !full.contains(pos.north()) || !full.contains(pos.south())
+                            || !full.contains(pos.east()) || !full.contains(pos.west());
+                    expect(hollow.contains(pos) == visible, "Hollow cone " + size + "x" + height + " is wrong at " + pos);
+                    expect(pos.getY() == 0 || full.contains(pos.below()), "Cone gets wider at " + pos);
+                }
+            }
+        }
+    }
+
+    private Set<BlockPos> cone(BlockPos second, int height, ActionEnum fill) {
+        ModeOptions.applyForCalculation(fill, ActionEnum.CUBE_FULL, ActionEnum.SHORT_EDGE,
+                ActionEnum.CIRCLE_START_CORNER, ActionEnum.HORIZONTAL);
+        return new HashSet<>(Cone.getConeBlocks(player, 0, 0, 0, second.getX(), 0, second.getZ(),
+                second.getX(), height - 1, second.getZ()));
+    }
+
+    private void undoRespectsProtection() {
+        hold(new ItemStack(Items.STONE, 2));
+        place(BuildModeEnum.LINE, A, A.east(), ReplaceMode.ONLY_AIR);
+        PROTECTED.add(helper.absolutePos(A));
+        undo();
+        expectBlock(A, Blocks.STONE);
+        expectBlock(A.east(), Blocks.AIR);
+        expectItems(Items.STONE, 1);
+
+        player.getAbilities().instabuild = true;
+        PROTECTED.clear();
+        place(BuildModeEnum.SINGLE, A.above(), A.above(), ReplaceMode.ONLY_AIR);
+        PROTECTED.add(helper.absolutePos(A.above()));
+        undo();
+        expectBlock(A.above(), Blocks.STONE);
+    }
+
+    /** Only does something when run together with Open Parties and Claims. */
+    private void claimsAreRespected() {
+        if (!Services.PLATFORM.isModLoaded("openpartiesandclaims")) return;
+        ServerLevel level = helper.getLevel();
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(A));
+        // Within one chunk, so that nothing else is claimed.
+        hold(new ItemStack(Items.OAK_LOG, 64));
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
+        expectBlock(A, Blocks.OAK_LOG);
+        try {
+            claim(level, chunk, UUID.randomUUID());
+            undo();
+            expectBlock(A, Blocks.OAK_LOG);
+            place(BuildModeEnum.SINGLE, A.above(), A.above(), ReplaceMode.ONLY_AIR);
+            expectBlock(A.above(), Blocks.AIR);
+            breakBlocks(BuildModeEnum.SINGLE, A, A);
+            expectBlock(A, Blocks.OAK_LOG);
+            expectItems(Items.OAK_LOG, 63);
+            hold(new ItemStack(Items.IRON_AXE));
+            place(BuildModeEnum.SINGLE, A, A, ReplaceMode.BLOCKS_AND_AIR);
+            expectBlock(A, Blocks.OAK_LOG);
+
+            // The owner can do all of it.
+            claim(level, chunk, player.getUUID());
+            place(BuildModeEnum.SINGLE, A, A, ReplaceMode.BLOCKS_AND_AIR);
+            expectBlock(A, Blocks.STRIPPED_OAK_LOG);
+            breakBlocks(BuildModeEnum.SINGLE, A, A);
+            expectBlock(A, Blocks.AIR);
+            hold(new ItemStack(Items.STONE, 1));
+            place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
+            expectBlock(A, Blocks.STONE);
+            undo();
+            expectBlock(A, Blocks.AIR);
+        } finally {
+            claim(level, chunk, null);
+        }
+    }
+
+    private static void claim(ServerLevel level, ChunkPos chunk, UUID owner) {
+        try {
+            Class<?> api = Class.forName("xaero.pac.common.server.api.OpenPACServerAPI");
+            Object manager = api.getMethod("getServerClaimsManager")
+                    .invoke(api.getMethod("get", net.minecraft.server.MinecraftServer.class).invoke(null, level.getServer()));
+            var dimension = level.dimension().location();
+            Class<?> type = Class.forName("xaero.pac.common.server.claims.api.IServerClaimsManagerAPI");
+            if (owner == null) {
+                type.getMethod("unclaim", dimension.getClass(), int.class, int.class)
+                        .invoke(manager, dimension, chunk.x, chunk.z);
+            } else {
+                type.getMethod("claim", dimension.getClass(), UUID.class, int.class, int.class, int.class, boolean.class)
+                        .invoke(manager, dimension, owner, -1, chunk.x, chunk.z, false);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private void randomizerPlacesWhatWasPreviewed() {
         Item tool = BuiltInRegistries.ITEM.stream().filter(RandomizerToolItem.class::isInstance).findFirst().orElseThrow();
         ItemStack stack = new ItemStack(tool);
@@ -470,6 +604,18 @@ public final class BuildScenarios {
             for (int b = 0; b < 5; b++) {
                 boolean corner = a % 4 == 0 && b % 4 == 0;
                 expectBlock(position.apply(a, b), corner ? Blocks.AIR : Blocks.STONE);
+            }
+        }
+    }
+
+    /** Expects a 5 wide, 3 high stone cone. */
+    private void expectCone(TriFunction<Integer, Integer, Integer, BlockPos> position) {
+        expectDisc((a, b) -> position.apply(a, b, 0));
+        for (int a = 0; a < 5; a++) {
+            for (int b = 0; b < 5; b++) {
+                int distance = Math.abs(a - 2) + Math.abs(b - 2);
+                expectBlock(position.apply(a, b, 1), distance <= 1 ? Blocks.STONE : Blocks.AIR);
+                expectBlock(position.apply(a, b, 2), distance == 0 ? Blocks.STONE : Blocks.AIR);
             }
         }
     }
