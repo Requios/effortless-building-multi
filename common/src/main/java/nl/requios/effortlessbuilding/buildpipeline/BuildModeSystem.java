@@ -39,7 +39,8 @@ public class BuildModeSystem implements IBuildSystem {
             ModeOptions.ActionEnum fill,
             ModeOptions.ActionEnum cubeFill,
             ModeOptions.ActionEnum raisedEdge,
-            ModeOptions.ActionEnum circleStart
+            ModeOptions.ActionEnum circleStart,
+            ModeOptions.ActionEnum orientation
     ) {}
 
     /**
@@ -60,7 +61,7 @@ public class BuildModeSystem implements IBuildSystem {
         Context ctx = CONTEXT.get();
         if (ctx == null) return; // Client-side: blocks are pre-populated, nothing to do
 
-        ModeOptions.applyForCalculation(ctx.fill(), ctx.cubeFill(), ctx.raisedEdge(), ctx.circleStart());
+        ModeOptions.applyForCalculation(ctx.fill(), ctx.cubeFill(), ctx.raisedEdge(), ctx.circleStart(), ctx.orientation());
 
         List<BlockPos> rawPositions = ctx.mode().instance.getServerBlocks(player, ctx.firstPos(), ctx.secondPos(), ctx.thirdPos());
         if (rawPositions.isEmpty()) return;
