@@ -15,7 +15,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -441,13 +440,12 @@ public final class BuildScenarios {
     private void claimsAreRespected() {
         if (!Services.PLATFORM.isModLoaded("openpartiesandclaims")) return;
         ServerLevel level = helper.getLevel();
-        ChunkPos chunk = new ChunkPos(helper.absolutePos(A));
-        // Within one chunk, so that nothing else is claimed.
+        BlockPos pos = helper.absolutePos(A);
         hold(new ItemStack(Items.OAK_LOG, 64));
         place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
         expectBlock(A, Blocks.OAK_LOG);
         try {
-            claim(level, chunk, UUID.randomUUID());
+            claim(level, pos, UUID.randomUUID());
             undo();
             expectBlock(A, Blocks.OAK_LOG);
             place(BuildModeEnum.SINGLE, A.above(), A.above(), ReplaceMode.ONLY_AIR);
@@ -460,7 +458,7 @@ public final class BuildScenarios {
             expectBlock(A, Blocks.OAK_LOG);
 
             // The owner can do all of it.
-            claim(level, chunk, player.getUUID());
+            claim(level, pos, player.getUUID());
             place(BuildModeEnum.SINGLE, A, A, ReplaceMode.BLOCKS_AND_AIR);
             expectBlock(A, Blocks.STRIPPED_OAK_LOG);
             breakBlocks(BuildModeEnum.SINGLE, A, A);
@@ -471,23 +469,23 @@ public final class BuildScenarios {
             undo();
             expectBlock(A, Blocks.AIR);
         } finally {
-            claim(level, chunk, null);
+            claim(level, pos, null);
         }
     }
 
-    private static void claim(ServerLevel level, ChunkPos chunk, UUID owner) {
+    private static void claim(ServerLevel level, BlockPos pos, UUID owner) {
         try {
             Class<?> api = Class.forName("xaero.pac.common.server.api.OpenPACServerAPI");
             Object manager = api.getMethod("getServerClaimsManager")
                     .invoke(api.getMethod("get", net.minecraft.server.MinecraftServer.class).invoke(null, level.getServer()));
-            var dimension = level.dimension().location();
+            var dimension = level.dimension().identifier();
             Class<?> type = Class.forName("xaero.pac.common.server.claims.api.IServerClaimsManagerAPI");
             if (owner == null) {
                 type.getMethod("unclaim", dimension.getClass(), int.class, int.class)
-                        .invoke(manager, dimension, chunk.x, chunk.z);
+                        .invoke(manager, dimension, pos.getX() >> 4, pos.getZ() >> 4);
             } else {
                 type.getMethod("claim", dimension.getClass(), UUID.class, int.class, int.class, int.class, boolean.class)
-                        .invoke(manager, dimension, owner, -1, chunk.x, chunk.z, false);
+                        .invoke(manager, dimension, owner, -1, pos.getX() >> 4, pos.getZ() >> 4, false);
             }
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
