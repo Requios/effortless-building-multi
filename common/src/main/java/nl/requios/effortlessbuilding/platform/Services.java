@@ -23,10 +23,24 @@ public class Services {
     // example our file on Forge points to ForgePlatformHelper while Fabric points to FabricPlatformHelper.
     public static <T> T load(Class<T> clazz) {
 
+        // The merged jar lists the implementations of both loaders, so only pick the one for the loader we run on.
+        String prefix = isNeoForge() ? "NeoForge" : "Fabric";
         final T loadedService = ServiceLoader.load(clazz)
+                .stream()
+                .filter(provider -> provider.type().getSimpleName().startsWith(prefix))
                 .findFirst()
+                .map(ServiceLoader.Provider::get)
                 .orElseThrow(() -> new NullPointerException("Failed to load service for " + clazz.getName()));
         Constants.LOG.debug("Loaded {} for service {}", loadedService, clazz);
         return loadedService;
+    }
+
+    private static boolean isNeoForge() {
+        try {
+            Class.forName("net.neoforged.fml.common.Mod", false, Services.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
     }
 }
