@@ -1,4 +1,5 @@
 {
+  "key.category.effortlessbuilding.keybindings": "Effortless Building",
   "key.categories.effortlessbuilding": "Effortless Building",
   "key.effortlessbuilding.open_radial_menu": "Open Radial Menu",
   "key.effortlessbuilding.open_modifiers_screen": "Open Modifier Settings",
@@ -111,7 +112,9 @@
   "effortlessbuilding.message.nothing_to_undo": "Nothing to undo",
   "effortlessbuilding.message.nothing_to_redo": "Nothing to redo",
   "effortlessbuilding.message.only_break_placed": "You can only break blocks that you placed this session",
+  "effortlessbuilding.message.only_break_placed.see_settings": "You can only break blocks placed this session (see %s)",
   "effortlessbuilding.message.only_replace_placed": "You can only replace blocks that you placed this session",
+  "effortlessbuilding.message.only_replace_placed.see_settings": "You can only replace blocks placed this session (see %s)",
   "effortlessbuilding.message.breaking_disabled": "Breaking blocks with build modes is disabled in survival",
   "effortlessbuilding.message.too_hard": "Some blocks exceeded the maximum hardness",
   "effortlessbuilding.message.protected_tile_entity": "Some blocks were protected (tile entities)",
