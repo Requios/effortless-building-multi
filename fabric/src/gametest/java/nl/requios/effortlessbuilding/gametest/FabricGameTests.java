@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.UUID;
 
@@ -16,7 +16,7 @@ public class FabricGameTests implements ModInitializer {
     @Override
     public void onInitialize() {
         BuildScenarios.all().forEach((name, scenario) -> Registry.register(BuiltInRegistries.TEST_FUNCTION,
-                Identifier.fromNamespaceAndPath("effortlessbuilding_gametest", name),
+                ResourceLocation.fromNamespaceAndPath("effortlessbuilding_gametest", name),
                 helper -> BuildScenarios.run(helper,
                         h -> FakePlayer.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "Builder")), scenario)));
 

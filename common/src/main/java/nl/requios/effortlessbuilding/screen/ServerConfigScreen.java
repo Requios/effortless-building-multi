@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.UpdateServerConfigC2SPacket;
@@ -96,7 +95,7 @@ public class ServerConfigScreen extends Screen {
     public static boolean canEdit() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.hasSingleplayerServer() || minecraft.player != null
-                && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+                && minecraft.player.hasPermissions(2);
     }
 
     public ServerConfigScreen() {

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import nl.requios.effortlessbuilding.Constants;
 import nl.requios.effortlessbuilding.item.RandomizerToolData;
@@ -16,7 +16,7 @@ public class RandomizerScreen extends AbstractContainerScreen<RandomizerMenu> {
     private static final int RATIO_Y = 19;
     private static final int RATIO_WIDTH = 16;
     private static final int RATIO_HEIGHT = 14;
-    private static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(
             Constants.MOD_ID, "textures/gui/container/randomizertool.png");
 
     public RandomizerScreen(RandomizerMenu menu, Inventory playerInventory, Component title) {

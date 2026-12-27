@@ -92,7 +92,7 @@ public class ModifiersScreen extends Screen {
 
     private static String currentDimension() {
         var player = Minecraft.getInstance().player;
-        return player != null ? player.level().dimension().identifier().toString() : "";
+        return player != null ? player.level().dimension().location().toString() : "";
     }
 
     // =========================================================================

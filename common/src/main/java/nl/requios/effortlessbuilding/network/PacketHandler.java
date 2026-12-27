@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
@@ -465,7 +464,7 @@ public class PacketHandler {
      */
     public static void handleUpdateServerConfig(UpdateServerConfigC2SPacket packet, ServerPlayer player) {
         // The radial menu offers these settings to anyone in their own singleplayer world, cheats or not.
-        if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && !player.level().getServer().isSingleplayerOwner(player.nameAndId())) {
+        if (!player.hasPermissions(2) && !player.level().getServer().isSingleplayerOwner(player.nameAndId())) {
             player.displayClientMessage(
                     Component.translatable("effortlessbuilding.message.not_operator"), false);
             return;

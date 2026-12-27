@@ -5,8 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
@@ -44,11 +43,11 @@ import java.util.Set;
 public class BlockPreviewRenderer {
 
 
-    private static final Identifier CHECKERBOARD_TEXTURE =
-            Identifier.fromNamespaceAndPath("effortlessbuilding", "textures/special/checkerboard.png");
+    private static final ResourceLocation CHECKERBOARD_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "textures/special/checkerboard.png");
 
-    private static final Identifier OUTLINE_TEXTURE =
-            Identifier.fromNamespaceAndPath("effortlessbuilding", "textures/special/blank.png");
+    private static final ResourceLocation OUTLINE_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "textures/special/blank.png");
 
     // Normal pointing at the game's main light (same in every dimension), so the entity shader keeps colors at full brightness.
     private static final float FULLY_LIT_NX = 0.1617f, FULLY_LIT_NY = 0.8085f, FULLY_LIT_NZ = -0.5659f;
@@ -169,7 +168,7 @@ public class BlockPreviewRenderer {
         if (!unbreakablePositions.isEmpty()) {
             renderBoundingBoxFaces(poseStack, bufferSource, unbreakablePositions, camX, camY, camZ, isBreaking, true);
         }
-        bufferSource.endBatch(RenderTypes.entityTranslucent(CHECKERBOARD_TEXTURE));
+        bufferSource.endBatch(RenderType.entityTranslucent(CHECKERBOARD_TEXTURE));
 
         // Pass 3: wireframe as camera-facing quads (GL lineWidth is unreliable on most drivers).
         float outlineWidth = 0.02f; // half-width in world units
@@ -195,17 +194,17 @@ public class BlockPreviewRenderer {
         if (!validPositions.isEmpty()) {
             renderEdgeQuads(poseStack, bufferSource, computeBorderEdges(validPositions),
                     camX, camY, camZ, outlineWidth, oR, oG, oB, 255);
-            bufferSource.endBatch(RenderTypes.entityTranslucent(OUTLINE_TEXTURE));
+            bufferSource.endBatch(RenderType.entityTranslucent(OUTLINE_TEXTURE));
         }
         if (!missingPositionsList.isEmpty()) {
             renderEdgeQuads(poseStack, bufferSource, computeBorderEdges(missingPositionsList),
                     camX, camY, camZ, outlineWidth, 255, 0, 0, 255);
-            bufferSource.endBatch(RenderTypes.entityTranslucent(OUTLINE_TEXTURE));
+            bufferSource.endBatch(RenderType.entityTranslucent(OUTLINE_TEXTURE));
         }
         if (!unbreakablePositions.isEmpty()) {
             renderEdgeQuads(poseStack, bufferSource, computeBorderEdges(unbreakablePositions),
                     camX, camY, camZ, outlineWidth, 100, 100, 100, 255);
-            bufferSource.endBatch(RenderTypes.entityTranslucent(OUTLINE_TEXTURE));
+            bufferSource.endBatch(RenderType.entityTranslucent(OUTLINE_TEXTURE));
         }
     }
 
@@ -214,7 +213,7 @@ public class BlockPreviewRenderer {
                                                 boolean isBreaking, boolean isUnbreakable) {
         Set<BlockPos> posSet = new HashSet<>(positions);
 
-        var consumer = bufferSource.getBuffer(RenderTypes.entityTranslucent(CHECKERBOARD_TEXTURE));
+        var consumer = bufferSource.getBuffer(RenderType.entityTranslucent(CHECKERBOARD_TEXTURE));
         var pose = poseStack.last();
         int r, g, b;
         if (isUnbreakable) {
@@ -267,7 +266,7 @@ public class BlockPreviewRenderer {
     private static void renderEdgeQuads(PoseStack poseStack, MultiBufferSource bufferSource,
                                          Set<EdgeKey> edges, double camX, double camY, double camZ,
                                          float halfWidth, int r, int g, int b, int a) {
-        var consumer = bufferSource.getBuffer(RenderTypes.entityTranslucent(OUTLINE_TEXTURE));
+        var consumer = bufferSource.getBuffer(RenderType.entityTranslucent(OUTLINE_TEXTURE));
         var pose = poseStack.last();
 
         for (EdgeKey edge : edges) {
@@ -455,11 +454,6 @@ public class BlockPreviewRenderer {
             return this;
         }
 
-        @Override
-        public VertexConsumer setLineWidth(float width) {
-            delegate.setLineWidth(width);
-            return this;
-        }
     }
 
     /** Exposes the protected {@link BlockPlaceContext} constructor for client-side preview use. */
@@ -506,6 +500,5 @@ public class BlockPreviewRenderer {
         @Override public VertexConsumer setUv1(int u, int v) { delegate.setUv1(u, v); return this; }
         @Override public VertexConsumer setUv2(int u, int v) { delegate.setUv2(u, v); return this; }
         @Override public VertexConsumer setNormal(float nx, float ny, float nz) { delegate.setNormal(nx, ny, nz); return this; }
-        @Override public VertexConsumer setLineWidth(float width) { delegate.setLineWidth(width); return this; }
     }
 }

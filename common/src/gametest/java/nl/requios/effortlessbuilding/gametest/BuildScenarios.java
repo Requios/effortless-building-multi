@@ -478,7 +478,7 @@ public final class BuildScenarios {
             Class<?> api = Class.forName("xaero.pac.common.server.api.OpenPACServerAPI");
             Object manager = api.getMethod("getServerClaimsManager")
                     .invoke(api.getMethod("get", net.minecraft.server.MinecraftServer.class).invoke(null, level.getServer()));
-            var dimension = level.dimension().identifier();
+            var dimension = level.dimension().location();
             Class<?> type = Class.forName("xaero.pac.common.server.claims.api.IServerClaimsManagerAPI");
             if (owner == null) {
                 type.getMethod("unclaim", dimension.getClass(), int.class, int.class)

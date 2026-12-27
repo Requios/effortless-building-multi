@@ -3,7 +3,7 @@ package nl.requios.effortlessbuilding.utilities;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.mixin.KeyMappingAccessor;
 import org.lwjgl.glfw.GLFW;
 
@@ -16,7 +16,7 @@ import java.util.List;
 public class KeyBindings {
 
     public static final KeyMapping.Category CATEGORY =
-            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("effortlessbuilding", "keybindings"));
+            KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "keybindings"));
 
     public static KeyMapping openRadialMenu = new KeyMapping(
             "key.effortlessbuilding.open_radial_menu",
