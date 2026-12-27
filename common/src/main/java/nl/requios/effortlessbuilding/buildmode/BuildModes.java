@@ -16,7 +16,7 @@ public class BuildModes {
     private BuildModeEnum buildMode = BuildModeEnum.DISABLED;
     private BuildModeEnum previousBuildMode = BuildModeEnum.DISABLED;
     private BuildModeEnum beforeDisabledBuildMode = BuildModeEnum.SINGLE;
-    private Runnable beforeDisable = () -> {};
+    private Runnable beforeChange = () -> {};
 
 	public void findCoordinates(BlockSet blocks, Player player) {
         buildMode.instance.findCoordinates(blocks, player);
@@ -27,15 +27,18 @@ public class BuildModes {
     }
 
     public void setBuildMode(BuildModeEnum buildMode) {
-        if (this.buildMode != BuildModeEnum.DISABLED && buildMode == BuildModeEnum.DISABLED) {
-            beforeDisable.run();
+        if (this.buildMode != buildMode) {
+            beforeChange.run();
         }
         this.buildMode = buildMode;
     }
 
-    /** Registers client sequence cleanup to run before this mode is disabled. */
-    public void setBeforeDisable(Runnable beforeDisable) {
-        this.beforeDisable = beforeDisable;
+    /**
+     * Registers client sequence cleanup to run before switching to another mode. Without it, the old mode
+     * remembers its first click and continues from there when it is selected again.
+     */
+    public void setBeforeChange(Runnable beforeChange) {
+        this.beforeChange = beforeChange;
     }
 
     public void activatePreviousBuildMode() {
