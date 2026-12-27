@@ -14,7 +14,7 @@ public class DiagonalWall extends ThreeClicksBuildMode {
 		List<BlockPos> list = new ArrayList<>();
 
 		//Get diagonal line blocks
-		List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(player, x1, y1, z1, x2, y2, z2, 1);
+		List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x2, y2, z2);
 
 		int lowest = Math.min(y1, y3);
 		int highest = Math.max(y1, y3);
@@ -41,7 +41,7 @@ public class DiagonalWall extends ThreeClicksBuildMode {
 
 	@Override
 	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return DiagonalLine.getDiagonalLineBlocks(player, x1, y1, z1, x2, y2, z2, 1);
+		return DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x2, y2, z2);
 	}
 
 	@Override

@@ -2,7 +2,6 @@ package nl.requios.effortlessbuilding.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import nl.requios.effortlessbuilding.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -10,23 +9,24 @@ import java.util.List;
 
 public class DiagonalLine extends ThreeClicksBuildMode {
 
-	//Add diagonal line from first to second
-	public static List<BlockPos> getDiagonalLineBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, float sampleMultiplier) {
-		List<BlockPos> list = new ArrayList<>();
+	/**
+	 * Diagonal line from first to second, including both ends. Takes one step at a time along the longest axis, so
+	 * consecutive blocks always touch, and there are no doubled corners.
+	 */
+	public static List<BlockPos> getDiagonalLineBlocks(int x1, int y1, int z1, int x2, int y2, int z2) {
+		int steps = Math.max(Math.abs(x2 - x1), Math.max(Math.abs(y2 - y1), Math.abs(z2 - z1)));
 
-		Vec3 first = new Vec3(x1, y1, z1).add(0.5, 0.5, 0.5);
-		Vec3 second = new Vec3(x2, y2, z2).add(0.5, 0.5, 0.5);
-
-		int iterations = (int) Math.ceil(first.distanceTo(second) * sampleMultiplier);
-		for (double t = 0; t <= 1.0; t += 1.0 / iterations) {
-			Vec3 lerp = first.add(second.subtract(first).scale(t));
-			BlockPos candidate = BlockPos.containing(lerp);
-			//Only add if not equal to the last in the list
-			if (list.isEmpty() || !list.get(list.size() - 1).equals(candidate))
-				list.add(candidate);
-		}
-
+		List<BlockPos> list = new ArrayList<>(steps + 1);
+		for (int i = 0; i <= steps; i++)
+			list.add(new BlockPos(interpolate(x1, x2, i, steps), interpolate(y1, y2, i, steps), interpolate(z1, z2, i, steps)));
 		return list;
+	}
+
+	/** Rounded to the nearest block. Whole numbers only, so it is just as precise far away from spawn. */
+	private static int interpolate(int from, int to, int step, int steps) {
+		if (steps == 0) return from;
+		int offset = (2 * step * Math.abs(to - from) + steps) / (2 * steps);
+		return to >= from ? from + offset : from - offset;
 	}
 
 	@Override
@@ -42,12 +42,12 @@ public class DiagonalLine extends ThreeClicksBuildMode {
 	@Override
 	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
 		//Add diagonal line from first to second
-		return getDiagonalLineBlocks(player, x1, y1, z1, x2, y2, z2, 10);
+		return getDiagonalLineBlocks(x1, y1, z1, x2, y2, z2);
 	}
 
 	@Override
 	protected List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
 		//Add diagonal line from first to third
-		return getDiagonalLineBlocks(player, x1, y1, z1, x3, y3, z3, 10);
+		return getDiagonalLineBlocks(x1, y1, z1, x3, y3, z3);
 	}
 }

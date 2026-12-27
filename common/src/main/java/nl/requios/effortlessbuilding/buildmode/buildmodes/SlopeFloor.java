@@ -36,7 +36,7 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 			//Along X goes up
 
 			//Get diagonal line blocks
-			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(player, x1, y1, z1, x2, y3, z1, 1f);
+			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x2, y3, z1);
 
 			//Limit amount of blocks we can place
 			int lowest = Math.min(z1, z2);
@@ -55,7 +55,7 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 			//Along Z goes up
 
 			//Get diagonal line blocks
-			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(player, x1, y1, z1, x1, y3, z2, 1f);
+			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x1, y3, z2);
 
 			//Limit amount of blocks we can place
 			int lowest = Math.min(x1, x2);

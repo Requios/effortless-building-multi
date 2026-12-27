@@ -20,12 +20,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
 import nl.requios.effortlessbuilding.buildmode.BuildSettings.ReplaceMode;
-import nl.requios.effortlessbuilding.buildmode.ModeOptions;
 import nl.requios.effortlessbuilding.buildmode.ModeOptions.ActionEnum;
+import nl.requios.effortlessbuilding.buildmode.ModeOptions;
+import nl.requios.effortlessbuilding.buildmode.buildmodes.Circle;
 import nl.requios.effortlessbuilding.buildmode.buildmodes.Cone;
+import nl.requios.effortlessbuilding.buildmode.buildmodes.DiagonalLine;
+import nl.requios.effortlessbuilding.buildmode.buildmodes.SlopeFloor;
 import nl.requios.effortlessbuilding.buildmode.buildmodes.Sphere;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.RandomizerSystem;
@@ -43,6 +47,8 @@ import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
 import nl.requios.effortlessbuilding.utilities.UndoManager;
 import org.apache.commons.lang3.function.TriFunction;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,6 +58,7 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * In-game tests of the server side of building, shared by all loaders. Every scenario sends the same
@@ -93,6 +100,7 @@ public final class BuildScenarios {
         tests.put("vertical_cylinder_extends_sideways", BuildScenarios::verticalCylinderExtendsSideways);
         tests.put("horizontal_circle_is_unchanged", BuildScenarios::horizontalCircleIsUnchanged);
         tests.put("randomizer_places_what_was_previewed", BuildScenarios::randomizerPlacesWhatWasPreviewed);
+        tests.put("shapes_have_no_gaps", BuildScenarios::shapesHaveNoGaps);
         tests.put("cone_narrows_to_a_point", BuildScenarios::coneNarrowsToAPoint);
         tests.put("hollow_cone_has_no_gaps", BuildScenarios::hollowConeHasNoGaps);
         tests.put("undo_respects_protection", BuildScenarios::undoRespectsProtection);
@@ -297,17 +305,88 @@ public final class BuildScenarios {
         expectItems(Items.DIRT, 2);
     }
 
+    /** The middle, the ends and the surface of stretched and flattened spheres. */
     private void ellipsoidSurfaceIsCorrect() {
-        // Halfway along the diagonal of an ellipsoid with radii 20, 10 and 5 around the origin.
-        for (int[] p : new int[][]{{7, 0, 0}, {0, 3, 0}, {0, 0, 2}, {6, 3, 0}, {6, 0, 2}, {5, 4, 1}}) {
-            float r = Sphere.calculateSpheroidRadius(0, 0, 0, 20, 10, 5, p[0], p[1], p[2]);
-            double length = Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
-            double x = p[0] / length * r / 20, y = p[1] / length * r / 10, z = p[2] / length * r / 5;
-            double onSurface = x * x + y * y + z * z;
-            expect(Math.abs(onSurface - 1) < 0.001, "Wrong radius " + r + " towards " + List.of(p[0], p[1], p[2]));
+        for (int[] size : new int[][]{{40, 20, 10}, {7, 7, 7}, {30, 3, 9}, {2, 12, 5}, {8, 1, 8}, {10, 0, 6}}) {
+            for (BlockPos start : List.of(BlockPos.ZERO, new BlockPos(20_000_001, 70, -20_000_001))) {
+                BlockPos end = start.offset(size[0], size[1], -size[2]);
+                Set<BlockPos> full = shape(ActionEnum.FULL, () -> Sphere.getSphereBlocks(player, start.getX(), start.getY(), start.getZ(),
+                        end.getX(), start.getY(), end.getZ(), end.getX(), end.getY(), end.getZ()));
+                Set<BlockPos> hollow = shape(ActionEnum.HOLLOW, () -> Sphere.getSphereBlocks(player, start.getX(), start.getY(), start.getZ(),
+                        end.getX(), start.getY(), end.getZ(), end.getX(), end.getY(), end.getZ()));
+                String name = "sphere " + (size[0] + 1) + "x" + (size[1] + 1) + "x" + (size[2] + 1);
+                expectFillsBox(name, full, start, end);
+                expect(full.containsAll(hollow), "Hollow " + name + " sticks out");
+                for (BlockPos pos : full) {
+                    BlockPos opposite = start.offset(end).subtract(pos);
+                    expect(full.contains(opposite), name + " is not symmetric at " + pos);
+                    boolean visible = !full.contains(pos.north()) || !full.contains(pos.south()) || !full.contains(pos.east())
+                            || !full.contains(pos.west()) || size[1] > 0 && (!full.contains(pos.above()) || !full.contains(pos.below()));
+                    expect(hollow.contains(pos) == visible, "Hollow " + name + " is wrong at " + pos);
+                }
+            }
         }
-        float centre = Sphere.calculateSpheroidRadius(3, 3, 3, 20, 10, 5, 3, 3, 3);
-        expect(centre >= 0, "Centre must be inside, got " + centre);
+    }
+
+    /** Stretched circles and diagonal lines of every size are connected, and reach both corners. */
+    private void shapesHaveNoGaps() {
+        for (int x = 0; x <= 40; x++) {
+            for (int z = -40; z <= 40; z++) {
+                BlockPos end = new BlockPos(x, 0, z);
+                String size = (x + 1) + "x" + (Math.abs(z) + 1);
+                for (ActionEnum fill : List.of(ActionEnum.FULL, ActionEnum.HOLLOW)) {
+                    Set<BlockPos> circle = shape(fill, () -> Circle.getCircleBlocks(player, 0, 0, 0, end.getX(), 0, end.getZ()));
+                    expectFillsBox(fill + " circle " + size, circle, BlockPos.ZERO, end);
+                    expectConnected(fill + " circle " + size, circle);
+                }
+
+                for (int y : new int[]{0, 7, -23}) {
+                    List<BlockPos> line = DiagonalLine.getDiagonalLineBlocks(0, 0, 0, x, y, z);
+                    int longest = Math.max(x, Math.max(Math.abs(y), Math.abs(z)));
+                    expect(line.size() == longest + 1, "Diagonal line " + size + " has " + line.size() + " blocks");
+                    expect(line.get(0).equals(BlockPos.ZERO) && line.get(longest).equals(end.above(y)), "Diagonal line " + size + " misses an end");
+                    for (int i = 1; i <= longest; i++)
+                        expect(touch(line.get(i), line.get(i - 1)), "Gap in diagonal line " + size);
+                }
+
+                // A slope covers its whole floor area, however steep it is.
+                Set<BlockPos> slope = shape(ActionEnum.FULL, () -> SlopeFloor.getSlopeFloorBlocks(player, 0, 0, 0, end.getX(), 0, end.getZ(),
+                        end.getX(), 12, end.getZ()));
+                expectConnected("slope " + size, slope);
+                Set<BlockPos> covered = new HashSet<>();
+                slope.forEach(pos -> covered.add(pos.atY(0)));
+                expect(covered.size() == (x + 1) * (Math.abs(z) + 1), "Slope " + size + " leaves holes");
+            }
+        }
+    }
+
+    private Set<BlockPos> shape(ActionEnum fill, Supplier<List<BlockPos>> blocks) {
+        ModeOptions.applyForCalculation(fill, ActionEnum.CUBE_FULL, ActionEnum.SHORT_EDGE,
+                ActionEnum.CIRCLE_START_CORNER, ActionEnum.HORIZONTAL);
+        return new HashSet<>(blocks.get());
+    }
+
+    private void expectFillsBox(String name, Set<BlockPos> blocks, BlockPos start, BlockPos end) {
+        BoundingBox box = BoundingBox.encapsulatingPositions(blocks).orElseThrow();
+        expect(box.equals(BoundingBox.fromCorners(start, end)), name + " does not reach its corners: " + box);
+    }
+
+    private static boolean touch(BlockPos a, BlockPos b) {
+        return !a.equals(b) && Math.abs(a.getX() - b.getX()) <= 1 && Math.abs(a.getY() - b.getY()) <= 1 && Math.abs(a.getZ() - b.getZ()) <= 1;
+    }
+
+    /** Every block can be reached from every other one, also diagonally. */
+    private void expectConnected(String name, Set<BlockPos> blocks) {
+        Set<BlockPos> left = new HashSet<>(blocks);
+        Deque<BlockPos> open = new ArrayDeque<>();
+        open.add(blocks.iterator().next());
+        left.remove(open.peek());
+        while (!open.isEmpty()) {
+            BlockPos pos = open.poll();
+            for (BlockPos next : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1)))
+                if (left.remove(next)) open.add(next.immutable());
+        }
+        expect(left.isEmpty(), "Gap in " + name + ", loose blocks at " + left);
     }
 
     private void radialMirrorIsSymmetric() {
