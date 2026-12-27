@@ -2,7 +2,6 @@ package nl.requios.effortlessbuilding.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import nl.requios.effortlessbuilding.buildmode.ModeOptions;
 import nl.requios.effortlessbuilding.buildmode.ThreeClicksBuildMode;
@@ -37,33 +36,28 @@ public class Cone extends ThreeClicksBuildMode {
 		int minB = Math.min(b1, b2);
 		int maxA = Math.max(a1, a2);
 		int maxB = Math.max(b1, b2);
-		float radiusA = (maxA - minA) / 2f;
-		float radiusB = (maxB - minB) / 2f;
+		int sizeA = maxA - minA + 1;
+		int sizeB = maxB - minB + 1;
 		int layers = Math.abs(tip - base) + 1;
 		boolean hollow = ModeOptions.getFill() != ModeOptions.ActionEnum.FULL;
 
 		List<BlockPos> list = new ArrayList<>();
 		for (int layer = 0; layer < layers; layer++) {
-			float scale = getScale(layer, layers);
-			float scaleAbove = getScale(layer + 1, layers);
+			RoundAxis axisA = getAxis(sizeA, layer, layers);
+			RoundAxis axisB = getAxis(sizeB, layer, layers);
+			RoundAxis aboveA = getAxis(sizeA, layer + 1, layers);
+			RoundAxis aboveB = getAxis(sizeB, layer + 1, layers);
 			int c = tip >= base ? base + layer : base - layer;
 
-			for (int a = minA; a <= maxA; a++) {
-				for (int b = minB; b <= maxB; b++) {
-					// Relative to the edge first: a float cannot hold half blocks far away from spawn.
-					float offsetA = (a - minA) - radiusA;
-					float offsetB = (b - minB) - radiusB;
-					if (!isInside(offsetA, offsetB, radiusA * scale, radiusB * scale)) continue;
+			for (int a = 0; a < sizeA; a++) {
+				for (int b = 0; b < sizeB; b++) {
+					if (!RoundAxis.isInside(axisA.distance(a), axisB.distance(b))) continue;
 
 					// Hollow keeps every block that shows from the outside, so a flat roof has no gaps between its layers.
-					if (hollow && layer + 1 < layers
-							&& isInside(offsetA, offsetB, radiusA * scaleAbove, radiusB * scaleAbove)
-							&& isInside(offsetA + 1, offsetB, radiusA * scale, radiusB * scale)
-							&& isInside(offsetA - 1, offsetB, radiusA * scale, radiusB * scale)
-							&& isInside(offsetA, offsetB + 1, radiusA * scale, radiusB * scale)
-							&& isInside(offsetA, offsetB - 1, radiusA * scale, radiusB * scale)) continue;
+					if (hollow && !RoundAxis.isEdge(axisA, a, axisB, b)
+							&& layer + 1 < layers && RoundAxis.isInside(aboveA.distance(a), aboveB.distance(b))) continue;
 
-					list.add(position.create(a, b, c));
+					list.add(position.create(minA + a, minB + b, c));
 				}
 			}
 		}
@@ -71,20 +65,9 @@ public class Cone extends ThreeClicksBuildMode {
 	}
 
 	/** Full size at the base, a single point at the last layer. */
-	private static float getScale(int layer, int layers) {
-		return layers == 1 ? 1f : Math.max(0f, 1f - layer / (layers - 1f));
-	}
-
-	private static boolean isInside(float offsetA, float offsetB, float radiusA, float radiusB) {
-		// The one, two or four blocks around the middle, so that the point is never missing.
-		if (Math.abs(offsetA) < 1f && Math.abs(offsetB) < 1f) return true;
-		if (radiusA == 0f || radiusB == 0f)
-			return Math.abs(offsetA) < radiusA + 0.4f && Math.abs(offsetB) < radiusB + 0.4f;
-
-		// Same rounding as Circle.
-		float distance = Mth.sqrt(offsetA * offsetA + offsetB * offsetB);
-		float scale = Mth.sqrt(Mth.square(offsetA / radiusA) + Mth.square(offsetB / radiusB));
-		return distance < distance / scale + 0.4f;
+	private static RoundAxis getAxis(int size, int layer, int layers) {
+		double scale = layers == 1 ? 1 : Math.max(0, 1 - layer / (layers - 1.0));
+		return new RoundAxis(size, (size - 1) / 2.0 * scale);
 	}
 
 	@Override
