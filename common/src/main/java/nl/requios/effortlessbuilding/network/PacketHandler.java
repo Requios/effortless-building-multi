@@ -125,7 +125,8 @@ public class PacketHandler {
         BlockSet blockSet = BuildPipeline.SERVER.runServerPipeline(
                 packet.buildMode(), packet.firstPos(), packet.secondPos(), packet.thirdPos(),
                 player, BuildPipeline.BuildState.PLACING,
-                packet.fill(), packet.cubeFill(), packet.raisedEdge(), packet.circleStart(), 
+                packet.fill(), packet.cubeFill(), packet.raisedEdge(), packet.circleStart(),
+                packet.orientation(), packet.randomizerSeed(),
                 packet.protectTileEntities());
 
         if (blockSet == null) {
@@ -369,6 +370,7 @@ public class PacketHandler {
                 packet.buildMode(), packet.firstPos(), packet.secondPos(), packet.thirdPos(),
                 player, BuildPipeline.BuildState.BREAKING,
                 packet.fill(), packet.cubeFill(), packet.raisedEdge(), packet.circleStart(),
+                packet.orientation(), 0L,
                 packet.protectTileEntities());
 
         if (blockSet == null) {
