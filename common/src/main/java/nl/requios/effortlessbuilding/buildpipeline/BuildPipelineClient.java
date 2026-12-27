@@ -84,7 +84,7 @@ public class BuildPipelineClient {
 
     static {
         // Run while the old mode is still active, so its multi-click state is reset.
-        BuildModes.CLIENT.setBeforeDisable(BuildPipelineClient::cancelCurrentSequence);
+        BuildModes.CLIENT.setBeforeChange(BuildPipelineClient::cancelCurrentSequence);
     }
 
     public static @Nullable BuildPipeline.BuildState getBuildState() { return buildState; }
