@@ -105,6 +105,11 @@
   "effortlessbuilding.action.circle_start": "Startpunt",
   "effortlessbuilding.action.start_center": "Midden",
   "effortlessbuilding.action.start_corner": "Hoek",
+  "effortlessbuilding.action.orientation": "Oriëntatie",
+  "effortlessbuilding.action.horizontal": "Horizontaal",
+  "effortlessbuilding.action.horizontal.description": "De cirkel ligt plat, zoals een vloer.",
+  "effortlessbuilding.action.vertical": "Verticaal",
+  "effortlessbuilding.action.vertical.description": "De cirkel staat rechtop, zoals een muur. Een cilinder loopt dan opzij.",
 
   "effortlessbuilding.message.undo": "Ongedaan gemaakt: %s blokken hersteld",
   "effortlessbuilding.message.redo": "Opnieuw uitgevoerd: %s blokken opnieuw geplaatst",
