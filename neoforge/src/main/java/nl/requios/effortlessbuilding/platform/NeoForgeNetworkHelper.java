@@ -1,7 +1,7 @@
 package nl.requios.effortlessbuilding.platform;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.network.PacketDistributor;
 import nl.requios.effortlessbuilding.network.BreakBuildModePacket;
 import nl.requios.effortlessbuilding.network.PlaceBuildModePacket;
@@ -20,27 +20,27 @@ public class NeoForgeNetworkHelper implements INetworkHelper {
 
     @Override
     public void sendToServer(PlaceBuildModePacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
     public void sendToServer(BreakBuildModePacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
     public void sendToServer(UndoPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
     public void sendToServer(RedoPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
     public void sendToServer(UpdateModifiersC2SPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
@@ -50,7 +50,7 @@ public class NeoForgeNetworkHelper implements INetworkHelper {
 
     @Override
     public void sendToServer(UpdateServerConfigC2SPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
@@ -60,12 +60,12 @@ public class NeoForgeNetworkHelper implements INetworkHelper {
 
     @Override
     public void sendToServer(QueryAE2CountC2SPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
     public void sendToServer(BuildModeHintC2SPacket packet) {
-        ClientPacketDistributor.sendToServer(packet);
+        Minecraft.getInstance().getConnection().send(packet);
     }
 
     @Override
