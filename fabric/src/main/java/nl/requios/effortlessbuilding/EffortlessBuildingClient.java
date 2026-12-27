@@ -6,11 +6,9 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.InteractionResult;
 import nl.requios.effortlessbuilding.config.ClientConfig;
@@ -63,15 +61,6 @@ public class EffortlessBuildingClient implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register((graphics, tickCounter) ->
                 RenderHandler.onRenderGui(graphics));
-
-        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-            if (context.consumers() == null || context.matrices() == null) return;
-            var camPos = context.worldState().cameraRenderState.pos;
-            RenderHandler.onRenderLevel(
-                    context.matrices(),
-                    (MultiBufferSource.BufferSource) context.consumers(),
-                    camPos.x, camPos.y, camPos.z);
-        });
 
         // Cancel vanilla block breaking when the build pipeline should intercept
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
