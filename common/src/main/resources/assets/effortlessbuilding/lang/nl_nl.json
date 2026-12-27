@@ -108,7 +108,7 @@
   "effortlessbuilding.action.horizontal": "Horizontaal",
   "effortlessbuilding.action.horizontal.description": "De cirkel ligt plat, zoals een vloer.",
   "effortlessbuilding.action.vertical": "Verticaal",
-  "effortlessbuilding.action.vertical.description": "De cirkel staat rechtop, zoals een muur. Een cilinder loopt dan opzij.",
+  "effortlessbuilding.action.vertical.description": "De cirkel staat rechtop, zoals een muur. Een cilinder of kegel loopt dan opzij.",
 
   "effortlessbuilding.message.undo": "Ongedaan gemaakt: %s blokken hersteld",
   "effortlessbuilding.message.redo": "Opnieuw uitgevoerd: %s blokken opnieuw geplaatst",

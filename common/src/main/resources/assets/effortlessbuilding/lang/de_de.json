@@ -108,7 +108,7 @@
   "effortlessbuilding.action.horizontal": "Horizontal",
   "effortlessbuilding.action.horizontal.description": "Der Kreis liegt flach, wie ein Boden.",
   "effortlessbuilding.action.vertical": "Vertikal",
-  "effortlessbuilding.action.vertical.description": "Der Kreis steht aufrecht, wie eine Wand. Ein Zylinder verläuft dann seitwärts.",
+  "effortlessbuilding.action.vertical.description": "Der Kreis steht aufrecht, wie eine Wand. Ein Zylinder oder Kegel verläuft dann seitwärts.",
 
   "effortlessbuilding.message.undo": "Rückgängig: %s Blöcke wiederhergestellt",
   "effortlessbuilding.message.redo": "Wiederholt: %s Blöcke erneut platziert",
