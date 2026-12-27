@@ -106,6 +106,11 @@
   "effortlessbuilding.action.circle_start": "Start Point",
   "effortlessbuilding.action.start_center": "Middle",
   "effortlessbuilding.action.start_corner": "Corner",
+  "effortlessbuilding.action.orientation": "Orientation",
+  "effortlessbuilding.action.horizontal": "Horizontal",
+  "effortlessbuilding.action.horizontal.description": "The circle lies flat, like a floor.",
+  "effortlessbuilding.action.vertical": "Vertical",
+  "effortlessbuilding.action.vertical.description": "The circle stands upright, like a wall. A cylinder then extends sideways.",
 
   "effortlessbuilding.message.undo": "Undo: restored %s blocks",
   "effortlessbuilding.message.redo": "Redo: re-applied %s blocks",

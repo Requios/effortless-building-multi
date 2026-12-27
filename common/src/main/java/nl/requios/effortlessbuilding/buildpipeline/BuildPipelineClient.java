@@ -35,6 +35,8 @@ import nl.requios.effortlessbuilding.utilities.ItemUsageTracker;
 import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.material.Fluids;
 import nl.requios.effortlessbuilding.mixin.BucketItemAccessor;
@@ -196,6 +198,8 @@ public class BuildPipelineClient {
         buildState = null;
         firstClickHit = null;
         BuildAnchor.clear();
+        // The next build gets a new random mix. Until then the seed stays, so the preview does not flicker.
+        RandomizerSystem.setSeed(ThreadLocalRandom.current().nextLong());
     }
 
     /** Plays feedback for a finished shape and asks the server to build it. */
@@ -246,9 +250,10 @@ public class BuildPipelineClient {
                     mode, firstPos, secondPos, thirdPos,
                     hitFace, hitLocation,
                     ModeOptions.getFill(), ModeOptions.getCubeFill(),
-                    ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
+                    ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(), ModeOptions.getOrientation(),
                     BuildSettings.CLIENT.getReplaceMode(),
-                    ClientConfig.INSTANCE.shouldProtectTileEntities()));
+                    ClientConfig.INSTANCE.shouldProtectTileEntities(),
+                    RandomizerSystem.getSeed()));
             // Client-side placement tracking
             PlacedBlockTracker.clientTrackAll(mc.level.dimension(), blocks.keySet());
         } else {
@@ -274,7 +279,7 @@ public class BuildPipelineClient {
             PacketHandler.sendToServer(new BreakBuildModePacket(
                     mode, firstPos, secondPos, thirdPos,
                     ModeOptions.getFill(), ModeOptions.getCubeFill(),
-                    ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
+                    ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(), ModeOptions.getOrientation(),
                     ClientConfig.INSTANCE.shouldProtectTileEntities()));
         }
     }

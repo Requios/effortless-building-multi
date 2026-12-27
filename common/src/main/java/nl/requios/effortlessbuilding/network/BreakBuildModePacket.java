@@ -23,6 +23,7 @@ public record BreakBuildModePacket(
         ModeOptions.ActionEnum cubeFill,
         ModeOptions.ActionEnum raisedEdge,
         ModeOptions.ActionEnum circleStart,
+        ModeOptions.ActionEnum orientation,
         boolean protectTileEntities
 ) implements CustomPacketPayload {
 
@@ -44,6 +45,7 @@ public record BreakBuildModePacket(
         buf.writeVarInt(p.cubeFill.ordinal());
         buf.writeVarInt(p.raisedEdge.ordinal());
         buf.writeVarInt(p.circleStart.ordinal());
+        buf.writeVarInt(p.orientation.ordinal());
         buf.writeBoolean(p.protectTileEntities);
     }
 
@@ -56,8 +58,9 @@ public record BreakBuildModePacket(
         ModeOptions.ActionEnum cubeFill = ModeOptions.ActionEnum.values()[buf.readVarInt()];
         ModeOptions.ActionEnum raisedEdge = ModeOptions.ActionEnum.values()[buf.readVarInt()];
         ModeOptions.ActionEnum circleStart = ModeOptions.ActionEnum.values()[buf.readVarInt()];
+        ModeOptions.ActionEnum orientation = ModeOptions.ActionEnum.values()[buf.readVarInt()];
         boolean protectTileEntities = buf.readBoolean();
-        return new BreakBuildModePacket(buildMode, firstPos, secondPos, thirdPos, fill, cubeFill, raisedEdge, circleStart, protectTileEntities);
+        return new BreakBuildModePacket(buildMode, firstPos, secondPos, thirdPos, fill, cubeFill, raisedEdge, circleStart, orientation, protectTileEntities);
     }
 
     @Override

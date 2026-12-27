@@ -140,9 +140,11 @@ public class BuildPipeline {
                                                 Player player, BuildState action,
                                                 ModeOptions.ActionEnum fill, ModeOptions.ActionEnum cubeFill,
                                                 ModeOptions.ActionEnum raisedEdge, ModeOptions.ActionEnum circleStart,
+                                                ModeOptions.ActionEnum orientation, long randomizerSeed,
                                                 boolean protectTileEntities) {
         BuildModeSystem.setContext(new BuildModeSystem.Context(
-                mode, firstPos, secondPos, thirdPos, fill, cubeFill, raisedEdge, circleStart));
+                mode, firstPos, secondPos, thirdPos, fill, cubeFill, raisedEdge, circleStart, orientation));
+        RandomizerSystem.setSeed(randomizerSeed);
         ConstraintSystem.setPlacementContext(new ConstraintSystem.PlacementContext(protectTileEntities));
         try {
             BlockSet blockSet = new BlockSet();
@@ -151,6 +153,7 @@ public class BuildPipeline {
             return blockSet;
         } finally {
             BuildModeSystem.clearContext();
+            RandomizerSystem.clearSeed();
             ConstraintSystem.clearPlacementContext();
         }
     }

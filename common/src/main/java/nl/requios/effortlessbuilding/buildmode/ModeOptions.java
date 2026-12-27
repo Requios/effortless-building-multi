@@ -16,6 +16,7 @@ public class ModeOptions {
 	private static ActionEnum raisedEdge = ActionEnum.SHORT_EDGE;
 	private static ActionEnum lineThickness = ActionEnum.THICKNESS_1;
 	private static ActionEnum circleStart = ActionEnum.CIRCLE_START_CORNER;
+	private static ActionEnum orientation = ActionEnum.HORIZONTAL;
 
 	public static ActionEnum getOptionSetting(OptionEnum option) {
 		switch (option) {
@@ -31,6 +32,8 @@ public class ModeOptions {
 				return getLineThickness();
 			case CIRCLE_START:
 				return getCircleStart();
+			case ORIENTATION:
+				return getOrientation();
 			default:
 				return null;
 		}
@@ -60,12 +63,17 @@ public class ModeOptions {
 		return circleStart;
 	}
 
+	public static ActionEnum getOrientation() {
+		return orientation;
+	}
+
 	// Called server-side before recalculating block positions from a packet.
-	public static void applyForCalculation(ActionEnum fill, ActionEnum cubeFill, ActionEnum raisedEdge, ActionEnum circleStart) {
+	public static void applyForCalculation(ActionEnum fill, ActionEnum cubeFill, ActionEnum raisedEdge, ActionEnum circleStart, ActionEnum orientation) {
 		ModeOptions.fill = fill;
 		ModeOptions.cubeFill = cubeFill;
 		ModeOptions.raisedEdge = raisedEdge;
 		ModeOptions.circleStart = circleStart;
+		ModeOptions.orientation = orientation;
 	}
 
 	public static void performAction(Player player, ActionEnum action) {
@@ -97,6 +105,9 @@ public class ModeOptions {
 
 			case CIRCLE_START_CENTER -> circleStart = ActionEnum.CIRCLE_START_CENTER;
 			case CIRCLE_START_CORNER -> circleStart = ActionEnum.CIRCLE_START_CORNER;
+
+			case HORIZONTAL -> orientation = ActionEnum.HORIZONTAL;
+			case VERTICAL -> orientation = ActionEnum.VERTICAL;
 
 			default -> {}
 		}
@@ -149,6 +160,10 @@ public class ModeOptions {
 
 		CIRCLE_START_CORNER("start_corner", AllIcons.I_CIRCLE_START_CORNER),
 		CIRCLE_START_CENTER("start_center", AllIcons.I_CIRCLE_START_CENTER),
+
+		HORIZONTAL("horizontal", AllIcons.I_ORIENTATION_HORIZONTAL),
+		VERTICAL("vertical", AllIcons.I_ORIENTATION_VERTICAL),
+
 		OPEN_SERVER_CONFIG("open_server_config", AllIcons.I_SERVER_SETTINGS),
 		OPEN_CLIENT_CONFIG("open_client_config", AllIcons.I_CLIENT_SETTINGS);
 
@@ -179,7 +194,8 @@ public class ModeOptions {
 		CUBE_FILL("effortlessbuilding.action.filling", ActionEnum.CUBE_FULL, ActionEnum.CUBE_HOLLOW, ActionEnum.CUBE_SKELETON),
 		RAISED_EDGE("effortlessbuilding.action.raised_edge", ActionEnum.SHORT_EDGE, ActionEnum.LONG_EDGE),
 		LINE_THICKNESS("effortlessbuilding.action.thickness", ActionEnum.THICKNESS_1, ActionEnum.THICKNESS_3, ActionEnum.THICKNESS_5),
-		CIRCLE_START("effortlessbuilding.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER);
+		CIRCLE_START("effortlessbuilding.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER),
+		ORIENTATION("effortlessbuilding.action.orientation", ActionEnum.HORIZONTAL, ActionEnum.VERTICAL);
 
 		public String name;
 		public ActionEnum[] actions;
