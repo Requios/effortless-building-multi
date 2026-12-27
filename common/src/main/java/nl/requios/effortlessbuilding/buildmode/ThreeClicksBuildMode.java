@@ -1,6 +1,7 @@
 package nl.requios.effortlessbuilding.buildmode;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
@@ -147,27 +148,40 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 	}
 
 	public static BlockPos findHeight(Player player, BlockPos secondPos, boolean skipRaytrace) {
+		return findLength(player, secondPos, Direction.Axis.Y, skipRaytrace);
+	}
+
+	/** Finds the position the player looks at on the line through secondPos along the given axis. */
+	public static BlockPos findLength(Player player, BlockPos secondPos, Direction.Axis axis, boolean skipRaytrace) {
 		Vec3 look = BuildPipeline.getPlayerLookVec(player);
 		Vec3 start = new Vec3(player.getX(), player.getY() + player.getEyeHeight(), player.getZ());
 
-		List<HeightCriteria> criteriaList = new ArrayList<>(2);
+		List<LengthCriteria> criteriaList = new ArrayList<>(2);
 
-		Vec3 xBound = BuildModes.findXBound(secondPos.getX(), start, look);
-		criteriaList.add(new HeightCriteria(xBound, secondPos, start));
-
-		Vec3 zBound = BuildModes.findZBound(secondPos.getZ(), start, look);
-		criteriaList.add(new HeightCriteria(zBound, secondPos, start));
+		// The two planes that contain the line.
+		if (axis != Direction.Axis.X) {
+			Vec3 xBound = BuildModes.findXBound(secondPos.getX(), start, look);
+			criteriaList.add(new LengthCriteria(xBound, secondPos, axis, start));
+		}
+		if (axis != Direction.Axis.Y) {
+			Vec3 yBound = BuildModes.findYBound(secondPos.getY(), start, look);
+			criteriaList.add(new LengthCriteria(yBound, secondPos, axis, start));
+		}
+		if (axis != Direction.Axis.Z) {
+			Vec3 zBound = BuildModes.findZBound(secondPos.getZ(), start, look);
+			criteriaList.add(new LengthCriteria(zBound, secondPos, axis, start));
+		}
 
 		int reach = ServerConfig.INSTANCE.getReach(player);
 		criteriaList.removeIf(criteria -> !criteria.isValid(start, look, reach, player, skipRaytrace));
 
 		if (criteriaList.isEmpty()) return null;
 
-		HeightCriteria selected = criteriaList.get(0);
+		LengthCriteria selected = criteriaList.get(0);
 
 		if (criteriaList.size() > 1) {
 			for (int i = 1; i < criteriaList.size(); i++) {
-				HeightCriteria criteria = criteriaList.get(i);
+				LengthCriteria criteria = criteriaList.get(i);
 				if (criteria.distToLineSq < 2.0 && selected.distToLineSq < 2.0) {
 					if (criteria.distToPlayerSq < selected.distToPlayerSq)
 						selected = criteria;
@@ -188,22 +202,26 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 
 	protected abstract List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3);
 
-	static class HeightCriteria {
+	static class LengthCriteria {
 		Vec3 planeBound;
 		Vec3 lineBound;
 		double distToLineSq;
 		double distToPlayerSq;
 
-		HeightCriteria(Vec3 planeBound, BlockPos secondPos, Vec3 start) {
+		LengthCriteria(Vec3 planeBound, BlockPos secondPos, Direction.Axis axis, Vec3 start) {
 			this.planeBound = planeBound;
-			this.lineBound = toLongestLine(this.planeBound, secondPos);
+			this.lineBound = toLongestLine(this.planeBound, secondPos, axis);
 			this.distToLineSq = this.lineBound.subtract(this.planeBound).lengthSqr();
 			this.distToPlayerSq = this.planeBound.subtract(start).lengthSqr();
 		}
 
-		private Vec3 toLongestLine(Vec3 boundVec, BlockPos secondPos) {
+		private Vec3 toLongestLine(Vec3 boundVec, BlockPos secondPos, Direction.Axis axis) {
 			BlockPos bound = BlockPos.containing(boundVec);
-			return new Vec3(secondPos.getX(), bound.getY(), secondPos.getZ());
+			return switch (axis) {
+				case X -> new Vec3(bound.getX(), secondPos.getY(), secondPos.getZ());
+				case Y -> new Vec3(secondPos.getX(), bound.getY(), secondPos.getZ());
+				case Z -> new Vec3(secondPos.getX(), secondPos.getY(), bound.getZ());
+			};
 		}
 
 		public boolean isValid(Vec3 start, Vec3 look, int reach, Player player, boolean skipRaytrace) {
