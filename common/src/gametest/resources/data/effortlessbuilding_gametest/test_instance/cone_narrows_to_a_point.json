@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuilding_gametest:cone_narrows_to_a_point",
+  "environment": "minecraft:default",
+  "structure": "effortlessbuilding_gametest:empty",
+  "max_ticks": 100
+}

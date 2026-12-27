@@ -1,6 +1,7 @@
 package nl.requios.effortlessbuilding.utilities;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import nl.requios.effortlessbuilding.Constants;
+import nl.requios.effortlessbuilding.compat.opac.OpenPartiesIntegration;
+import nl.requios.effortlessbuilding.platform.Services;
 
 import java.util.*;
 
@@ -174,21 +177,16 @@ public class UndoManager {
         BlockState from = undoing ? change.newState() : change.oldState();
         BlockState to = undoing ? change.oldState() : change.newState();
 
-        if (player.isCreative()) {
-            level.setBlock(pos, to, 3);
-            return true;
-        }
+        if (!mayChange(player, level, pos)) return false;
+        if (player.isCreative()) return setBlock(player, level, pos, to);
 
         // Someone may have built here since. Compare blocks rather than states, because fences,
         // stairs and the like change shape as soon as a neighbour is placed.
         BlockState current = level.getBlockState(pos);
         boolean untouched = from.canBeReplaced() ? current.canBeReplaced() : current.is(from.getBlock());
-        if (!untouched || !level.mayInteract(player, pos)) return false;
+        if (!untouched) return false;
 
-        if (change.isTransformation()) {
-            level.setBlock(pos, to, 3);
-            return true;
-        }
+        if (change.isTransformation()) return setBlock(player, level, pos, to);
 
         // What the player displaced (air, water, short grass) cost nothing, unlike what they placed.
         boolean toIsFree = to.isAir() || to.getBlock() instanceof LiquidBlock || undoing && to.canBeReplaced();
@@ -201,12 +199,28 @@ public class UndoManager {
         }
 
         ItemStack refund = fromWasFree ? ItemStack.EMPTY : pickUp(player, level, pos, current);
-        level.setBlock(pos, to, 3);
+        if (!setBlock(player, level, pos, to)) {
+            InventoryHelper.giveOrDropStack(player, payment);
+            return false;
+        }
         if (!payment.isEmpty()) {
             BlockUtilities.transferBlockItemData(level, player, pos, payment);
             PlacedBlockTracker.trackAll(player.getUUID(), level.dimension(), List.of(pos));
         }
         InventoryHelper.giveOrDropStack(player, refund);
+        return true;
+    }
+
+    /** Undoing may not reach into land that was claimed or protected in the meantime. */
+    private static boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        if (!level.mayInteract(player, pos) || !OpenPartiesIntegration.mayBuild(level, player, pos)) return false;
+        BlockState current = level.getBlockState(pos);
+        return current.canBeReplaced() || Services.PLATFORM.canBreakBlock(level, player, pos, current);
+    }
+
+    private static boolean setBlock(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+        if (!state.isAir()) return Services.PLATFORM.placeBlock(level, player, pos, state, Direction.UP);
+        level.setBlock(pos, state, 3);
         return true;
     }
 

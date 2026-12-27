@@ -109,7 +109,7 @@
   "effortlessbuilding.action.horizontal": "Horizontal",
   "effortlessbuilding.action.horizontal.description": "El círculo queda plano, como un suelo.",
   "effortlessbuilding.action.vertical": "Vertical",
-  "effortlessbuilding.action.vertical.description": "El círculo queda de pie, como una pared. Un cilindro se extiende entonces hacia un lado.",
+  "effortlessbuilding.action.vertical.description": "El círculo queda de pie, como una pared. Un cilindro o cono se extiende entonces hacia un lado.",
 
   "effortlessbuilding.message.undo": "Deshecho: %s bloques restaurados",
   "effortlessbuilding.message.redo": "Rehecho: %s bloques reaplicados",

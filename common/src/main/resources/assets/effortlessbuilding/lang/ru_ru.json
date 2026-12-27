@@ -109,7 +109,7 @@
   "effortlessbuilding.action.horizontal": "Горизонтально",
   "effortlessbuilding.action.horizontal.description": "Круг лежит плоско, как пол.",
   "effortlessbuilding.action.vertical": "Вертикально",
-  "effortlessbuilding.action.vertical.description": "Круг стоит вертикально, как стена. Цилиндр при этом вытягивается вбок.",
+  "effortlessbuilding.action.vertical.description": "Круг стоит вертикально, как стена. Цилиндр или конус при этом вытягивается вбок.",
 
   "effortlessbuilding.message.undo": "Отменено: восстановлено %s блоков",
   "effortlessbuilding.message.redo": "Повторено: повторно размещено %s блоков",
