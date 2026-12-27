@@ -49,6 +49,9 @@ public class BlockPreviewRenderer {
     private static final ResourceLocation OUTLINE_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "textures/special/blank.png");
 
+    // Normal pointing at the game's main light (same in every dimension), so the entity shader keeps colors at full brightness.
+    private static final float FULLY_LIT_NX = 0.1617f, FULLY_LIT_NY = 0.8085f, FULLY_LIT_NZ = -0.5659f;
+
     // Vanilla survival block reach; used to suppress the extended-reach outline
     // when the player is already within normal interaction range.
     private static final double VANILLA_REACH_SQ = 4.5 * 4.5;
@@ -295,12 +298,13 @@ public class BlockPreviewRenderer {
             float s = halfWidth / len;
             cx *= s; cy *= s; cz *= s;
 
+            // Front side towards the camera: newer versions light the back side separately, which turned white into grey.
             addFace(consumer, pose,
-                    x0 - cx, y0 - cy, z0 - cz,
                     x0 + cx, y0 + cy, z0 + cz,
-                    x1 + cx, y1 + cy, z1 + cz,
+                    x0 - cx, y0 - cy, z0 - cz,
                     x1 - cx, y1 - cy, z1 - cz,
-                    0, 1, 0,
+                    x1 + cx, y1 + cy, z1 + cz,
+                    FULLY_LIT_NX, FULLY_LIT_NY, FULLY_LIT_NZ,
                     r, g, b, a);
         }
     }
