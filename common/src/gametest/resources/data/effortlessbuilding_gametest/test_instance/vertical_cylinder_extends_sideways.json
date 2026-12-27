@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuilding_gametest:vertical_cylinder_extends_sideways",
+  "environment": "minecraft:default",
+  "structure": "effortlessbuilding_gametest:empty",
+  "max_ticks": 100
+}
