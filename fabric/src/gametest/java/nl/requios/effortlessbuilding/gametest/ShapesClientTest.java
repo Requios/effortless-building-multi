@@ -42,7 +42,7 @@ public class ShapesClientTest implements FabricClientGameTest {
             aim(context, BuildModeEnum.CYLINDER);
             int base = preview(context).size();
             click(context);
-            context.getInput().lookAt(-14, -9);
+            context.getInput().lookAt(-8, -6);
             context.waitTicks(3);
             Map<BlockPos, Block> cylinder = preview(context);
             expect(cylinder.size() >= base * 3, "Cylinder did not extend sideways: " + base + " -> " + cylinder.size());
