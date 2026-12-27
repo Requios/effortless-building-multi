@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuilding_gametest:randomizer_places_what_was_previewed",
-  "environment": "minecraft:default",
-  "structure": "effortlessbuilding_gametest:empty",
-  "max_ticks": 100
-}

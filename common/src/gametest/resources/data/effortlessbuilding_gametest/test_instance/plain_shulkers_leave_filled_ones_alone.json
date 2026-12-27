@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuilding_gametest:plain_shulkers_leave_filled_ones_alone",
-  "environment": "minecraft:default",
-  "structure": "effortlessbuilding_gametest:empty",
-  "max_ticks": 100
-}

@@ -1,5 +1,6 @@
 package nl.requios.effortlessbuilding.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -41,7 +42,9 @@ public class ModifierRenderer {
         }
 
         // Flush all modifier visuals.
+        RenderSystem.depthMask(false);
         bufferSource.endBatch(RenderType.entityTranslucent(BLANK_TEXTURE));
+        RenderSystem.depthMask(true);
     }
 
     // =========================================================================

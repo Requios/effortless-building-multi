@@ -9,14 +9,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.level.Level;
 import nl.requios.effortlessbuilding.menu.RandomizerMenu;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 /** Marker item whose configured block palette is applied by RandomizerSystem. */
 public class RandomizerToolItem extends Item {
@@ -39,14 +37,14 @@ public class RandomizerToolItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay,
-                                Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.accept(Component.translatable("item.effortlessbuilding.randomizer_tool.when_in_hand")
+    public void appendHoverText(ItemStack stack, TooltipContext context,
+                                List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(Component.translatable("item.effortlessbuilding.randomizer_tool.when_in_hand")
                 .withStyle(ChatFormatting.GRAY));
-        tooltipComponents.accept(Component.translatable("item.effortlessbuilding.randomizer_tool.place_hint",
+        tooltipComponents.add(Component.translatable("item.effortlessbuilding.randomizer_tool.place_hint",
                         Component.translatable("item.effortlessbuilding.randomizer_tool.right_click").withStyle(ChatFormatting.BLUE))
                 .withStyle(ChatFormatting.GRAY));
-        tooltipComponents.accept(Component.translatable("item.effortlessbuilding.randomizer_tool.configure_hint",
+        tooltipComponents.add(Component.translatable("item.effortlessbuilding.randomizer_tool.configure_hint",
                         Component.translatable("item.effortlessbuilding.randomizer_tool.shift_right_click").withStyle(ChatFormatting.BLUE))
                 .withStyle(ChatFormatting.GRAY));
     }

@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuilding_gametest:adventure_mode_cannot_build",
-  "environment": "minecraft:default",
-  "structure": "effortlessbuilding_gametest:empty",
-  "max_ticks": 100
-}

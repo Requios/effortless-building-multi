@@ -1,5 +1,6 @@
 package nl.requios.effortlessbuilding.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -165,11 +166,13 @@ public class BlockPreviewRenderer {
         // Pass 2: bounding box faces with checkerboard texture.
         // Disable depth writes so the translucent faces don't occlude the
         // outline edges drawn in Pass 3.
+        RenderSystem.depthMask(false);
         renderBoundingBoxFaces(poseStack, bufferSource, breakablePositions, camX, camY, camZ, isBreaking, false);
         if (!unbreakablePositions.isEmpty()) {
             renderBoundingBoxFaces(poseStack, bufferSource, unbreakablePositions, camX, camY, camZ, isBreaking, true);
         }
         bufferSource.endBatch(RenderType.entityTranslucent(CHECKERBOARD_TEXTURE));
+        RenderSystem.depthMask(true);
 
         // Pass 3: wireframe as camera-facing quads (GL lineWidth is unreliable on most drivers).
         float outlineWidth = 0.02f; // half-width in world units

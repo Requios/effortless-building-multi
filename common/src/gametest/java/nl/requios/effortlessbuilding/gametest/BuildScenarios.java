@@ -289,7 +289,7 @@ public final class BuildScenarios {
         expectBlock(A.east(2), Blocks.AIR);
         expectItems(Items.DIRT, 2);
 
-        player.getInventory().setSelectedSlot(8);
+        player.getInventory().selected = 8;
         hold(new ItemStack(Items.STONE, 1));
         place(BuildModeEnum.SINGLE, A.east(), A.east(), ReplaceMode.BLOCKS_AND_AIR);
         expectBlock(A.east(), Blocks.DIRT);

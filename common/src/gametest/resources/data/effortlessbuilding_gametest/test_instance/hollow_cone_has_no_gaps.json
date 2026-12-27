@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuilding_gametest:hollow_cone_has_no_gaps",
-  "environment": "minecraft:default",
-  "structure": "effortlessbuilding_gametest:empty",
-  "max_ticks": 100
-}

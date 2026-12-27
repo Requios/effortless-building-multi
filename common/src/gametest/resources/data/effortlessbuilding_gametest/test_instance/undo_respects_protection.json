@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuilding_gametest:undo_respects_protection",
-  "environment": "minecraft:default",
-  "structure": "effortlessbuilding_gametest:empty",
-  "max_ticks": 100
-}
