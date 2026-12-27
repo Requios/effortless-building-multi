@@ -2,9 +2,12 @@ Many mods make it easier to break blocks, but not many focus on placing them. Ev
 
 * Place and break multiple blocks at once
 * Mirror blocks in realtime
-* Place random blocks using the Randomizer Bag
+* Walk around a shape before you place it
+* Place random blocks using the Randomizer Tool
 * Undo and redo
 * Fully supported in survival mode
+
+_This description is for version 4 of the mod, for Minecraft 1.21 and up. Older Minecraft versions use version 3, which works differently._
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/effortless-building) | [Modrinth](https://modrinth.com/mod/effortless-building)
 
@@ -27,14 +30,22 @@ Available build modes:
 * Slope Floor
 * Circle
 * Cylinder
+* Cone
 * Sphere
 
-On the right side of the radial menu you can find additional options for each build mode. On the left side you can find buttons for undo/redo, replace options, opening the modifier settings and config screens.
+On the right side of the radial menu you can find additional options for each build mode. For example, shapes can be hollow, and circles, cylinders and cones can be vertical. On the left side you can find buttons for undo/redo, replace options, opening the modifier settings and config screens.
 
 <details><summary>More videos</summary>
 <iframe width="638" height="358" src="https://www.youtube.com/embed/TLwh-SA8gOQ?si=Z5eJaXFKhwah0kd1" title="YouTube video player" frameborder="0" allow="clipboard-write; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <iframe width="638" height="358" src="https://www.youtube.com/embed/H1D38C_nL_Y?si=YXwpB_Gx4krnoIOV" title="YouTube video player" frameborder="0" allow="clipboard-write; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </details>
+
+## Anchor Preview
+Not sure if a shape looks right? Start a shape, then press NUMPAD ENTER or the anchor button in the radial menu. The preview stays in place, so you can walk around it before placing.
+
+* Move it with the arrow keys, PAGE UP and PAGE DOWN.
+* You can still change the options, modifiers and the block in your hand.
+* Right-click to place it, or press NUMPAD ENTER again to let go.
 
 ## Build Modifiers
 <iframe src="https://www.youtube.com/embed/kZjJhdPeVZI" height="358" width="638"></iframe>
@@ -54,6 +65,7 @@ This item allows you to place random blocks. Configure the tool by shift-rightcl
 * Use it in combination with build modes and build modifiers.
 * While placing a shape, you can open the randomizer tool and change its settings. You can preview those settings in realtime!
 * Setting the ratio of an empty slot will cause air gaps to appear in your shape.
+* Every build gets a new random mix, and the preview shows exactly what you will get.
 
 ![Randomizer Tool recipe](https://media.forgecdn.net/attachments/1821/822/randomizer-tool-recipe-png.png)
 
@@ -83,15 +95,50 @@ The functional settings can be found in the radial menu. On a server, you can on
 
 ![Functional Settings](https://media.forgecdn.net/attachments/1718/579/2026-06-05_15-46-00-png.png)
 
+## Mod Support
+* **Applied Energistics 2** (NeoForge only): carry a linked wireless terminal and blocks are taken from your ME network while building. A terminal in a Curios slot works too.
+* **Open Parties and Claims**: you can only build and break where the claims allow it. Other protection mods are respected where possible.
+* **Mod Menu** (Fabric only): opens the visual settings.
+
 ## FAQ
 _"Can I add this mod to my modpack?"_  
 Yes, certainly!
+
+_"Can I change the default functional settings for new worlds?"_  
+Yes, add `config/effortlessbuilding-server-defaults.json`. It has the same format as `effortlessbuilding/server_config.json` in a world folder.
+
+_"Does this work on servers?"_  
+Yes. Install the same version of the mod on the server and on every client. It won't work on a server that doesn't have the mod. Admins can change the limits for survival and creative in the functional settings.
 
 _"Is this mod available for bedrock edition?"_  
 Yes, ExterLeo made [a version that works in Bedrock Edition](https://www.curseforge.com/minecraft-bedrock/addons/effortless-building).
 
 _"Is this a client-side only mod?"_  
 No, it needs to be installed on both server and client. The server part places the blocks in bulk. If there was no server part, the client would need to send all the blocks individually, which will overload most servers.
+
+_"Why can I only break or replace blocks that I placed this session?"_  
+That is the default in survival. Turn off Break Only Placed Blocks in the functional settings to break and replace other blocks too. On a server, only admins can change this.
+
+_"Why can't I break or replace chests and other blocks with items in them?"_  
+They are protected by default. Turn off Protect Tile Entities in the visual settings.
+
+_"How do I go back to normal building?"_  
+Select Disable in the radial menu.
+
+_"The radial menu doesn't open, or ALT is already used by something else. What can I do?"_  
+You can choose another key in Minecraft's key binds menu.
+
+_"How do I increase my reach?"_  
+Change Reach in the functional settings. Version 4 doesn't have the reach upgrades from version 3.
+
+_"Where is the Randomizer Bag?"_  
+In version 4 it is replaced by the Randomizer Tool.
+
+_"My game lags when I build something big. What can I do?"_  
+Lower Max Block Previews in the visual settings. You will still see the outline of the whole shape.
+
+_"Will there be a Forge version for 1.21 and up?"_  
+No, version 4 is only for NeoForge and Fabric.
 
 _"Am I allowed to make my own version of this mod?"_  
 Yes, as long as you comply with the LGPL-3.0 license (usually this means: link to this page, license your modification under LGPL-3.0, make the code visible and state significant changes).
