@@ -26,6 +26,7 @@ import nl.requios.effortlessbuilding.modifier.ModifierSystem;
 import nl.requios.effortlessbuilding.network.BreakBuildModePacket;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.PlaceBuildModePacket;
+import nl.requios.effortlessbuilding.screen.ServerConfigScreen;
 import nl.requios.effortlessbuilding.utilities.BlockEntry;
 import nl.requios.effortlessbuilding.utilities.BlockSet;
 import nl.requios.effortlessbuilding.utilities.BlockStatus;
@@ -229,7 +230,7 @@ public class BuildPipelineClient {
                 } else if (!player.getAbilities().instabuild) {
                     if (firstRejection == BlockStatus.NOT_PLACED_BY_PLAYER) {
                         player.displayClientMessage(
-                                Component.translatable("effortlessbuilding.message.only_replace_placed"), true);
+                                onlyPlacedMessage("effortlessbuilding.message.only_replace_placed"), true);
                     } else if (firstRejection == BlockStatus.TOO_HARD) {
                         player.displayClientMessage(
                                 Component.translatable("effortlessbuilding.message.too_hard"), true);
@@ -260,7 +261,7 @@ public class BuildPipelineClient {
                 } else if (!player.getAbilities().instabuild) {
                     if (firstRejection == BlockStatus.NOT_PLACED_BY_PLAYER) {
                         player.displayClientMessage(
-                                Component.translatable("effortlessbuilding.message.only_break_placed"), true);
+                                onlyPlacedMessage("effortlessbuilding.message.only_break_placed"), true);
                     } else if (firstRejection == BlockStatus.TOO_HARD) {
                         player.displayClientMessage(
                                 Component.translatable("effortlessbuilding.message.too_hard"), true);
@@ -276,6 +277,13 @@ public class BuildPipelineClient {
                     ModeOptions.getRaisedEdge(), ModeOptions.getCircleStart(),
                     ClientConfig.INSTANCE.shouldProtectTileEntities()));
         }
+    }
+
+    /** Points to the setting behind the rejection, but only for players who are allowed to change it. */
+    private static Component onlyPlacedMessage(String key) {
+        return ServerConfigScreen.canEdit()
+                ? Component.translatable(key + ".see_settings", Component.translatable("effortlessbuilding.action.open_server_config"))
+                : Component.translatable(key);
     }
 
     // -------------------------------------------------------------------------

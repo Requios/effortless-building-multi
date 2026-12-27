@@ -1,5 +1,6 @@
 package nl.requios.effortlessbuilding.screen;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -89,6 +90,13 @@ public class ServerConfigScreen extends Screen {
     private int contentHeight;
     private int scrollOffset;
     private int maxScroll;
+
+    /** Operators can change these settings, and so can the owner of a singleplayer world. */
+    public static boolean canEdit() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.hasSingleplayerServer() || minecraft.player != null
+                && minecraft.player.hasPermissions(2);
+    }
 
     public ServerConfigScreen() {
         super(Component.translatable("effortlessbuilding.screen.server_config"));

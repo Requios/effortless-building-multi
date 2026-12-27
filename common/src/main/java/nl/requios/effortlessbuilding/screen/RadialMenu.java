@@ -139,9 +139,7 @@ public class RadialMenu extends Screen {
 
 		// Server config button: enabled in singleplayer or for operators on multiplayer
 		MenuButton serverConfigButton = new MenuButton(ActionEnum.OPEN_SERVER_CONFIG, -buttonDistance - 52, 13, Direction.DOWN);
-		boolean isSingleplayer = minecraft.isSingleplayer();
-		boolean isOp = minecraft.player != null && minecraft.player.hasPermissions(2);
-		serverConfigButton.enabled = isSingleplayer || isOp;
+		serverConfigButton.enabled = ServerConfigScreen.canEdit();
 		buttons.add(serverConfigButton);
 
 		buttons.add(new MenuButton(ActionEnum.OPEN_CLIENT_CONFIG, -buttonDistance - 26, 13, Direction.DOWN));
@@ -482,7 +480,7 @@ public class RadialMenu extends Screen {
 			}
 
 			if (action == ActionEnum.OPEN_SERVER_CONFIG) {
-				if (minecraft.isSingleplayer() || (minecraft.player != null && minecraft.player.hasPermissions(2))) {
+				if (ServerConfigScreen.canEdit()) {
 					performedActionUsingMouse = true;
 					minecraft.setScreen(new ServerConfigScreen());
 				} else if (minecraft.player != null) {
