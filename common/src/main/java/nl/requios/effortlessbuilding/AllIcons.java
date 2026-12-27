@@ -88,6 +88,10 @@ public class AllIcons {
     I_ALTERNATE_OFF = next(),
     I_ALTERNATE_ON = next();
 
+    public static final AllIcons
+    I_ORIENTATION_HORIZONTAL = newRow(),
+    I_ORIENTATION_VERTICAL = next();
+
 
     public AllIcons(int x, int y) {
         iconX = x * 16;
