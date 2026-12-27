@@ -42,7 +42,7 @@ import nl.requios.effortlessbuilding.utilities.UndoManager;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 
 @Mod(Constants.MOD_ID)
-public class EffortlessBuilding {
+public class EffortlessBuildingNeoForge {
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Constants.MOD_ID);
     private static final DeferredItem<Item> RANDOMIZER_TOOL = ITEMS.register(
@@ -57,7 +57,7 @@ public class EffortlessBuilding {
         MENUS.register("randomizer", () -> ModMenus.RANDOMIZER);
     }
 
-    public EffortlessBuilding(IEventBus eventBus, ModContainer modContainer) {
+    public EffortlessBuildingNeoForge(IEventBus eventBus, ModContainer modContainer) {
 
         ITEMS.register(eventBus);
         MENUS.register(eventBus);
