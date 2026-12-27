@@ -8,7 +8,7 @@
   ],
   "key": {
     "L": "minecraft:iron_ingot",
-    "C": "#minecraft:flowers",
+    "C": "#effortlessbuilding:flowers",
     "R": "minecraft:redstone"
   },
   "result": {
