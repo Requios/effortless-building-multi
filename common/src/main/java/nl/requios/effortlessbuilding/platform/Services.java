@@ -4,11 +4,8 @@ import nl.requios.effortlessbuilding.Constants;
 import nl.requios.effortlessbuilding.platform.services.INetworkHelper;
 import nl.requios.effortlessbuilding.platform.services.IPlatformHelper;
 
-import java.util.ServiceLoader;
-
-// Service loaders are a built-in Java feature that allow us to locate implementations of an interface that vary from one
-// environment to another. In the context of MultiLoader we use this feature to access a mock API in the common code that
-// is swapped out for the platform specific implementation at runtime.
+// Gives the common code access to things that differ per mod loader. The interfaces are in the services package, and each
+// loader project has its own implementation of them.
 public class Services {
 
     // In this example we provide a platform helper which provides information about what platform the mod is running on.
@@ -17,22 +14,20 @@ public class Services {
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
     public static final INetworkHelper NETWORK = load(INetworkHelper.class);
 
-    // This code is used to load a service for the current environment. Your implementation of the service must be defined
-    // manually by including a text file in META-INF/services named with the fully qualified class name of the service.
-    // Inside the file you should write the fully qualified class name of the implementation to load for the platform. For
-    // example our file on Forge points to ForgePlatformHelper while Fabric points to FabricPlatformHelper.
+    // Loads the implementation for the loader we run on, named after the interface: IPlatformHelper is implemented by
+    // FabricPlatformHelper and NeoForgePlatformHelper. The merged jar holds both. A ServiceLoader is not safe there: it
+    // also inspects the class of the other loader when that happens to be listed first, which crashes.
     public static <T> T load(Class<T> clazz) {
 
-        // The merged jar lists the implementations of both loaders, so only pick the one for the loader we run on.
-        String prefix = isNeoForge() ? "NeoForge" : "Fabric";
-        final T loadedService = ServiceLoader.load(clazz)
-                .stream()
-                .filter(provider -> provider.type().getSimpleName().startsWith(prefix))
-                .findFirst()
-                .map(ServiceLoader.Provider::get)
-                .orElseThrow(() -> new NullPointerException("Failed to load service for " + clazz.getName()));
-        Constants.LOG.debug("Loaded {} for service {}", loadedService, clazz);
-        return loadedService;
+        String loader = isNeoForge() ? "NeoForge" : "Fabric";
+        String name = Services.class.getPackageName() + "." + loader + clazz.getSimpleName().substring(1);
+        try {
+            final T loadedService = clazz.cast(Class.forName(name).getConstructor().newInstance());
+            Constants.LOG.debug("Loaded {} for service {}", loadedService, clazz);
+            return loadedService;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to load " + name, e);
+        }
     }
 
     private static boolean isNeoForge() {
