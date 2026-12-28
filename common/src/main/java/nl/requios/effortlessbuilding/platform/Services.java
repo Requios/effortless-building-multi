@@ -36,8 +36,9 @@ public class Services {
     }
 
     private static boolean isNeoForge() {
+        // Fabric mods such as CreativeCore ship copies of NeoForge annotations like @Mod, so look for the loader itself.
         try {
-            Class.forName("net.neoforged.fml.common.Mod", false, Services.class.getClassLoader());
+            Class.forName("net.neoforged.fml.loading.FMLEnvironment", false, Services.class.getClassLoader());
             return true;
         } catch (ClassNotFoundException e) {
             return false;
