@@ -535,9 +535,9 @@ public class RadialMenu extends Screen {
 
 			// Append keybinding hint for undo/redo
 			if (action == ActionEnum.UNDO) {
-				this.description += "[Ctrl+" + KeyBindings.undo.getTranslatedKeyMessage().getString() + "]";
+				this.description += KeyBindings.undoHint(KeyBindings.undo);
 			} else if (action == ActionEnum.REDO) {
-				this.description += "[Ctrl+" + KeyBindings.redo.getTranslatedKeyMessage().getString() + "]";
+				this.description += KeyBindings.undoHint(KeyBindings.redo);
 			} else if (action == ActionEnum.OPEN_MODIFIER_SETTINGS) {
 				this.description += "[" + KeyBindings.openModifiersScreen.getTranslatedKeyMessage().getString() + "]";
 			}

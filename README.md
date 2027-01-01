@@ -80,7 +80,7 @@ Use the button to the left of the radial menu to cycle through replace options.
 * **Filter By Offhand**: You can only replace blocks that match the block in your offhand.
 
 ## Undo and Redo
-Press CTRL+Z to undo and CTRL+Y to redo placing blocks.
+Press CTRL+Z to undo and CTRL+Y to redo placing blocks. You can change the keys in Minecraft's key binds menu, and turn off the need for CTRL in the Visual Settings.
 
 ## Survival-friendly
 Playing this mod in survival mode is fully supported. All actions consume the right number of blocks from your inventory. It is fully configurable, so you can find settings that feel balanced for you. 

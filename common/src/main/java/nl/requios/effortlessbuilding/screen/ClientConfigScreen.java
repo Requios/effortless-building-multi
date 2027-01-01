@@ -25,12 +25,14 @@ public class ClientConfigScreen extends Screen {
         "effortlessbuilding.config.preview_block_transparency",
         "effortlessbuilding.config.max_block_previews",
         "effortlessbuilding.config.protect_tile_entities",
+        "effortlessbuilding.config.undo_requires_ctrl",
     };
 
     private float sizeValue;
     private float transparencyValue;
     private int maxBlockPreviews;
     private boolean protectTileEntities;
+    private boolean undoRequiresCtrl;
 
     private EditBox maxPreviewsField;
 
@@ -47,6 +49,7 @@ public class ClientConfigScreen extends Screen {
         transparencyValue = cfg.getPreviewBlockTransparency();
         maxBlockPreviews = cfg.getMaxBlockPreviews();
         protectTileEntities = cfg.shouldProtectTileEntities();
+        undoRequiresCtrl = cfg.doesUndoRequireCtrl();
 
         int left = (width - PANEL_W) / 2;
         int totalH = LABEL_KEYS.length * ROW_H + 40;
@@ -110,6 +113,16 @@ public class ClientConfigScreen extends Screen {
                         })
                 .bounds(fieldX, rowY, FIELD_W, FIELD_H).build());
 
+        // Row 5: Undo and redo need Ctrl (toggle)
+        rowY += ROW_H;
+        addRenderableWidget(Button.builder(
+                        onOff(undoRequiresCtrl),
+                        btn -> {
+                            undoRequiresCtrl = !undoRequiresCtrl;
+                            btn.setMessage(onOff(undoRequiresCtrl));
+                        })
+                .bounds(fieldX, rowY, FIELD_W, FIELD_H).build());
+
         // Save / Cancel
         rowY += 40;
         addRenderableWidget(Button.builder(Component.translatable("effortlessbuilding.button.save"), btn -> save())
@@ -130,6 +143,7 @@ public class ClientConfigScreen extends Screen {
         cfg.setPreviewBlockTransparency(transparencyValue);
         cfg.setMaxBlockPreviews(maxBlockPreviews);
         cfg.setProtectTileEntities(protectTileEntities);
+        cfg.setUndoRequiresCtrl(undoRequiresCtrl);
         cfg.save();
         onClose();
     }

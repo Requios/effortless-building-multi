@@ -188,6 +188,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Número máximo de modelos de bloque renderizados en la vista previa.\nValores más bajos mejoran el rendimiento con formas grandes.\nLos contornos siempre se dibujan para todos los bloques.",
   "effortlessbuilding.config.protect_tile_entities": "Proteger entidades de bloque",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "Si está activado, los bloques que almacenan datos como cofres, hornos y tolvas no pueden ser reemplazados ni rotos.",
+  "effortlessbuilding.config.undo_requires_ctrl": "Deshacer requiere Ctrl",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "Si está activado, hay que mantener Ctrl al pulsar la tecla de deshacer o rehacer.\nSi está desactivado, basta con la tecla.\nPuedes cambiar las teclas en el menú de controles de Minecraft.",
   "effortlessbuilding.button.save": "Guardar",
   "effortlessbuilding.button.close": "Cerrar",
   "effortlessbuilding.button.add_mirror": "+ Espejo",

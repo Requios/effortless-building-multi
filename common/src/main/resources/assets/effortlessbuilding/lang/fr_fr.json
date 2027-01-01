@@ -188,6 +188,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Nombre maximum de modèles de blocs rendus dans l'aperçu.\nDes valeurs plus faibles améliorent les performances avec de grandes formes.\nLes contours sont toujours dessinés pour tous les blocs.",
   "effortlessbuilding.config.protect_tile_entities": "Protéger les entités de blocs",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "Si activé, les blocs contenant des données comme les coffres, fourneaux et entonnoirs ne peuvent pas être remplacés ou détruits.",
+  "effortlessbuilding.config.undo_requires_ctrl": "Annuler nécessite Ctrl",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "Si activé, il faut maintenir Ctrl en appuyant sur la touche pour annuler ou rétablir.\nSi désactivé, la touche seule suffit.\nLes touches se changent dans le menu des contrôles de Minecraft.",
   "effortlessbuilding.button.save": "Enregistrer",
   "effortlessbuilding.button.close": "Fermer",
   "effortlessbuilding.button.add_mirror": "+ Miroir",

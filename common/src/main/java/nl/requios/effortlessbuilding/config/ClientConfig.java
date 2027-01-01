@@ -25,6 +25,7 @@ public class ClientConfig {
     public static final float DEFAULT_PREVIEW_BLOCK_TRANSPARENCY = 0.8f;
     public static final boolean DEFAULT_PROTECT_TILE_ENTITIES = true;
     public static final int DEFAULT_MAX_BLOCK_PREVIEWS = 1000;
+    public static final boolean DEFAULT_UNDO_REQUIRES_CTRL = true;
 
     // --- Bounds ---
     public static final float MIN_PREVIEW_BLOCK_SIZE = 0.10f;
@@ -39,6 +40,7 @@ public class ClientConfig {
     private float previewBlockTransparency = DEFAULT_PREVIEW_BLOCK_TRANSPARENCY;
     private boolean protectTileEntities = DEFAULT_PROTECT_TILE_ENTITIES;
     private int maxBlockPreviews = DEFAULT_MAX_BLOCK_PREVIEWS;
+    private boolean undoRequiresCtrl = DEFAULT_UNDO_REQUIRES_CTRL;
 
     // --- Getters ---
 
@@ -61,6 +63,11 @@ public class ClientConfig {
         return maxBlockPreviews;
     }
 
+    /** Whether Ctrl has to be held for the undo and redo keys. */
+    public boolean doesUndoRequireCtrl() {
+        return undoRequiresCtrl;
+    }
+
     // --- Setters (clamped) ---
 
     public void setPreviewBlockSize(float value) {
@@ -79,6 +86,10 @@ public class ClientConfig {
         this.maxBlockPreviews = Math.clamp(value, MIN_MAX_BLOCK_PREVIEWS, MAX_MAX_BLOCK_PREVIEWS);
     }
 
+    public void setUndoRequiresCtrl(boolean value) {
+        this.undoRequiresCtrl = value;
+    }
+
     // --- Serialization ---
 
     public String toJson() {
@@ -87,6 +98,7 @@ public class ClientConfig {
         obj.addProperty("previewBlockTransparency", previewBlockTransparency);
         obj.addProperty("protectTileEntities", protectTileEntities);
         obj.addProperty("maxBlockPreviews", maxBlockPreviews);
+        obj.addProperty("undoRequiresCtrl", undoRequiresCtrl);
         return GSON.toJson(obj);
     }
 
@@ -97,6 +109,7 @@ public class ClientConfig {
             if (obj.has("previewBlockTransparency")) setPreviewBlockTransparency(obj.get("previewBlockTransparency").getAsFloat());
             if (obj.has("protectTileEntities")) setProtectTileEntities(obj.get("protectTileEntities").getAsBoolean());
             if (obj.has("maxBlockPreviews")) setMaxBlockPreviews(obj.get("maxBlockPreviews").getAsInt());
+            if (obj.has("undoRequiresCtrl")) setUndoRequiresCtrl(obj.get("undoRequiresCtrl").getAsBoolean());
         } catch (Exception ignored) {
             // Keep current / default values on parse failure
         }

@@ -195,6 +195,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "预览中渲染的最大方块模型数量。\n数值越低，大型形状的性能越好。\n所有方块的轮廓线始终显示。",
   "effortlessbuilding.config.protect_tile_entities": "保护方块实体",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "开启后，包含数据的方块（如箱子、熔炉、漏斗）不可被替换或破坏。",
+  "effortlessbuilding.config.undo_requires_ctrl": "撤销需按住 Ctrl",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "开启后，按撤销或重做键时需要同时按住 Ctrl。\n关闭后，只按该键即可。\n按键可在 Minecraft 的按键绑定菜单中更改。",
   "effortlessbuilding.button.save": "保存",
   "effortlessbuilding.button.close": "关闭",
   "effortlessbuilding.button.add_mirror": "+ 镜像",

@@ -188,6 +188,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Maximum aantal blokmodellen weergegeven in het voorbeeld.\nLagere waarden verbeteren de prestaties bij grote vormen.\nContouren worden altijd getekend voor alle blokken.",
   "effortlessbuilding.config.protect_tile_entities": "Blokentiteiten beschermen",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "Indien ingeschakeld, kunnen blokken met gegevens zoals kisten, fornuizen en trechters niet worden vervangen of gebroken.",
+  "effortlessbuilding.config.undo_requires_ctrl": "Ctrl voor ongedaan maken",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "Indien ingeschakeld, houd je Ctrl ingedrukt bij de toets voor ongedaan maken of opnieuw uitvoeren.\nIndien uitgeschakeld, is alleen de toets genoeg.\nDe toetsen wijzig je in het toetsenmenu van Minecraft.",
   "effortlessbuilding.button.save": "Opslaan",
   "effortlessbuilding.button.close": "Sluiten",
   "effortlessbuilding.button.add_mirror": "+ Spiegel",

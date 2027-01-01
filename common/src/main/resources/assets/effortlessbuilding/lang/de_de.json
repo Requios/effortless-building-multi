@@ -188,6 +188,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Maximale Anzahl gerenderter Blockmodelle in der Vorschau.\nNiedrigere Werte verbessern die Leistung bei großen Formen.\nUmrisse werden immer für alle Blöcke gezeichnet.",
   "effortlessbuilding.config.protect_tile_entities": "Blockentitäten schützen",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "Wenn aktiviert, können Blöcke mit Daten wie Truhen, Öfen und Trichter nicht ersetzt oder abgebaut werden.",
+  "effortlessbuilding.config.undo_requires_ctrl": "Rückgängig nur mit Strg",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "Wenn aktiviert, muss beim Drücken der Taste für Rückgängig oder Wiederholen Strg gehalten werden.\nWenn deaktiviert, reicht die Taste allein.\nDie Tasten kannst du in der Tastenbelegung von Minecraft ändern.",
   "effortlessbuilding.button.save": "Speichern",
   "effortlessbuilding.button.close": "Schließen",
   "effortlessbuilding.button.add_mirror": "+ Spiegel",

@@ -3,6 +3,7 @@ package nl.requios.effortlessbuilding.utilities;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import nl.requios.effortlessbuilding.config.ClientConfig;
 import nl.requios.effortlessbuilding.mixin.KeyMappingAccessor;
 import org.lwjgl.glfw.GLFW;
 
@@ -97,6 +98,23 @@ public class KeyBindings {
     /** All keybindings, for the loaders to register. */
     public static final List<KeyMapping> ALL = List.of(openRadialMenu, openModifiersScreen, undo, redo,
             anchor, nudgeForward, nudgeBack, nudgeLeft, nudgeRight, nudgeUp, nudgeDown);
+
+    /**
+     * Whether the undo and redo keys should work right now. Minecraft's key binds have no modifier keys,
+     * so Ctrl is checked here, unless the player turned that off.
+     */
+    public static boolean isUndoModifierHeld() {
+        if (!ClientConfig.INSTANCE.doesUndoRequireCtrl()) return true;
+        long window = Minecraft.getInstance().getWindow().getWindow();
+        return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL)
+                || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+    }
+
+    /** The keys to press for undo or redo, such as [Ctrl+Z]. */
+    public static String undoHint(KeyMapping undoOrRedo) {
+        String key = undoOrRedo.getTranslatedKeyMessage().getString();
+        return ClientConfig.INSTANCE.doesUndoRequireCtrl() ? "[Ctrl+" + key + "]" : "[" + key + "]";
+    }
 
     /**
      * Checks if the physical key bound to a KeyMapping is currently held down.

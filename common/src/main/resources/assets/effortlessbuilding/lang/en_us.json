@@ -195,6 +195,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Maximum number of block models rendered in the preview.\nLower values improve performance with large shapes.\nOutlines are always drawn for all blocks.",
   "effortlessbuilding.config.protect_tile_entities": "Protect Tile Entities",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "If on, blocks that hold data such as chests, furnaces, and hoppers cannot be replaced or broken.",
+  "effortlessbuilding.config.undo_requires_ctrl": "Undo Requires Ctrl",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "If on, hold Ctrl while pressing the undo or redo key.\nIf off, the key alone is enough.\nYou can change the keys in Minecraft's Key Binds menu.",
   "effortlessbuilding.button.save": "Save",
   "effortlessbuilding.button.close": "Close",
   "effortlessbuilding.button.add_mirror": "+ Mirror",

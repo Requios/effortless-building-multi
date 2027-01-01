@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.MultiBufferSource;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.InteractionResult;
 import nl.requios.effortlessbuilding.config.ClientConfig;
 import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
@@ -32,7 +31,6 @@ import nl.requios.effortlessbuilding.screen.RandomizerTooltipComponent;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.item.RandomizerTooltipData;
 import nl.requios.effortlessbuilding.menu.ModMenus;
-import org.lwjgl.glfw.GLFW;
 
 public class EffortlessBuildingClient implements ClientModInitializer {
 
@@ -89,16 +87,14 @@ public class EffortlessBuildingClient implements ClientModInitializer {
             if (KeyBindings.openModifiersScreen.consumeClick()) {
                 Minecraft.getInstance().setScreen(new ModifiersScreen());
             }
-            // Undo/redo keybindings — require Ctrl held
+            // Undo/redo keybindings — require Ctrl held, unless turned off in the settings
             while (KeyBindings.undo.consumeClick()) {
-                if (InputConstants.isKeyDown(client.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                        || InputConstants.isKeyDown(client.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+                if (KeyBindings.isUndoModifierHeld()) {
                     PacketHandler.sendToServer(new UndoPacket());
                 }
             }
             while (KeyBindings.redo.consumeClick()) {
-                if (InputConstants.isKeyDown(client.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                        || InputConstants.isKeyDown(client.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+                if (KeyBindings.isUndoModifierHeld()) {
                     PacketHandler.sendToServer(new RedoPacket());
                 }
             }

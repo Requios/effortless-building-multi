@@ -188,6 +188,8 @@
   "effortlessbuilding.config.max_block_previews.tooltip": "Максимальное количество моделей блоков, отображаемых в предпросмотре.\nМеньшие значения улучшают производительность с большими формами.\nКонтуры всегда отображаются для всех блоков.",
   "effortlessbuilding.config.protect_tile_entities": "Защита блочных сущностей",
   "effortlessbuilding.config.protect_tile_entities.tooltip": "Если включено, блоки с данными, такие как сундуки, печи и воронки, не могут быть заменены или сломаны.",
+  "effortlessbuilding.config.undo_requires_ctrl": "Отмена только с Ctrl",
+  "effortlessbuilding.config.undo_requires_ctrl.tooltip": "Если включено, при нажатии клавиши отмены или повтора нужно удерживать Ctrl.\nЕсли выключено, достаточно самой клавиши.\nКлавиши можно изменить в настройках управления Minecraft.",
   "effortlessbuilding.button.save": "Сохранить",
   "effortlessbuilding.button.close": "Закрыть",
   "effortlessbuilding.button.add_mirror": "+ Зеркало",

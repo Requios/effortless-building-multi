@@ -1,6 +1,5 @@
 package nl.requios.effortlessbuilding;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,7 +27,6 @@ import nl.requios.effortlessbuilding.screen.RandomizerTooltipComponent;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.item.RandomizerTooltipData;
 import nl.requios.effortlessbuilding.menu.ModMenus;
-import org.lwjgl.glfw.GLFW;
 
 public class NeoForgeClientSetup {
 
@@ -64,17 +62,15 @@ public class NeoForgeClientSetup {
             if (KeyBindings.openModifiersScreen.consumeClick()) {
                 Minecraft.getInstance().setScreen(new ModifiersScreen());
             }
-            // Undo/redo keybindings — require Ctrl held
+            // Undo/redo keybindings — require Ctrl held, unless turned off in the settings
             Minecraft mc = Minecraft.getInstance();
             while (KeyBindings.undo.consumeClick()) {
-                if (InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                        || InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+                if (KeyBindings.isUndoModifierHeld()) {
                     PacketHandler.sendToServer(new UndoPacket());
                 }
             }
             while (KeyBindings.redo.consumeClick()) {
-                if (InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                        || InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL)) {
+                if (KeyBindings.isUndoModifierHeld()) {
                     PacketHandler.sendToServer(new RedoPacket());
                 }
             }
