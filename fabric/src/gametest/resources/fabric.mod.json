@@ -7,6 +7,9 @@
         "main": [
             "nl.requios.effortlessbuilding.gametest.FabricGameTests"
         ],
+        "client": [
+            "nl.requios.effortlessbuilding.gametest.ClientTest"
+        ],
         "fabric-gametest": [
             "nl.requios.effortlessbuilding.gametest.FabricGameTests"
         ]
