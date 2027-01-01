@@ -132,10 +132,8 @@ public class ConstraintSystem implements IBuildSystem {
             }
 
             // Require tools check
-            if (ServerConfig.INSTANCE.survivalRequireTools && state.requiresCorrectToolForDrops()) {
-                if (!InventoryHelper.hasCorrectToolForBlock(player, state)) {
-                    entry.markRejected(BlockStatus.MISSING_TOOL);
-                }
+            if (!InventoryHelper.hasRequiredTool(player, state)) {
+                entry.markRejected(BlockStatus.MISSING_TOOL);
             }
         }
     }

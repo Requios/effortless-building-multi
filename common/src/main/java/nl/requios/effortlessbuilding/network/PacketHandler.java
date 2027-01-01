@@ -326,6 +326,7 @@ public class PacketHandler {
         if (displaces && !Services.PLATFORM.canBreakBlock(level, player, pos, oldState)) return false;
 
         boolean mines = displaces && !player.isCreative();
+        if (mines && !InventoryHelper.hasRequiredTool(player, oldState)) return false; // the last one wore out
         List<ItemStack> drops = mines ? getDrops(level, player, pos, oldState) : List.of();
         if (!Services.PLATFORM.placeBlock(level, player, pos, newState, face)) return false;
         if (mines) collectDrops(player, oldState, drops);
@@ -334,7 +335,7 @@ public class PacketHandler {
 
     /** What mining the block would yield, using the player's best tool (enchantments matter). */
     private static List<ItemStack> getDrops(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
-        ItemStack tool = ServerConfig.INSTANCE.survivalRequireTools
+        ItemStack tool = ServerConfig.INSTANCE.survivalRequireTools != ServerConfig.RequireTools.OFF
                 ? InventoryHelper.findCorrectTool(player, state)
                 : player.getMainHandItem();
         return Block.getDrops(state, level, pos, level.getBlockEntity(pos), player, tool);
@@ -345,9 +346,8 @@ public class PacketHandler {
         for (ItemStack drop : drops) {
             InventoryHelper.giveOrDropStack(player, drop);
         }
-        if (ServerConfig.INSTANCE.survivalUseDurability) {
-            InventoryHelper.damageCorrectTool(player, state);
-        }
+        int wear = ServerConfig.INSTANCE.survivalDurabilityPerBlock;
+        if (wear > 0) InventoryHelper.damageCorrectTool(player, state, wear);
     }
 
     /**
@@ -387,6 +387,7 @@ public class PacketHandler {
             BlockPos pos = mapEntry.getKey();
             BlockState oldState = level.getBlockState(pos);
             if (oldState.isAir()) continue;
+            if (!creative && !InventoryHelper.hasRequiredTool(player, oldState)) continue; // the last one wore out
             if (!level.mayInteract(player, pos)
                     || !Services.PLATFORM.canBreakBlock(level, player, pos, oldState)) continue;
 

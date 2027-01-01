@@ -35,7 +35,7 @@ public class ServerConfigScreen extends Screen {
         "effortlessbuilding.config.only_placed_blocks.tooltip",
         "effortlessbuilding.config.max_hardness.tooltip",
         "effortlessbuilding.config.require_tools.tooltip",
-        "effortlessbuilding.config.use_durability.tooltip",
+        "effortlessbuilding.config.durability_per_block.tooltip",
     };
 
     /** Tooltip keys for creative rows (in order). */
@@ -65,8 +65,8 @@ public class ServerConfigScreen extends Screen {
     private boolean survAllowBreaking;
     private boolean survOnlyPlacedBlocks;
     private EditBox survMaxHardnessField;
-    private boolean survRequireTools;
-    private boolean survUseDurability;
+    private ServerConfig.RequireTools survRequireTools;
+    private EditBox survDurabilityField;
 
     // Creative
     private EditBox creReachField;
@@ -112,13 +112,12 @@ public class ServerConfigScreen extends Screen {
         survAllowBreaking = scratch.survivalAllowBreaking;
         survOnlyPlacedBlocks = scratch.survivalOnlyPlacedBlocks;
         survRequireTools = scratch.survivalRequireTools;
-        survUseDurability = scratch.survivalUseDurability;
         showWelcomeMessage = scratch.showWelcomeMessage;
         showBuildModeHint = scratch.showBuildModeHint;
 
         int left = (width - PANEL_W) / 2;
         int fieldX = left + 220;
-        int fieldW = 60;
+        int fieldW = 90;
 
         int y = 0;
         y += 24; // title
@@ -156,17 +155,17 @@ public class ServerConfigScreen extends Screen {
         y += ROW_H;
 
         var btnRequireTools = addRenderableWidget(Button.builder(
-                onOff(survRequireTools),
-                btn -> { survRequireTools = !survRequireTools; btn.setMessage(onOff(survRequireTools)); })
+                requireToolsText(survRequireTools),
+                btn -> {
+                    var options = ServerConfig.RequireTools.values();
+                    survRequireTools = options[(survRequireTools.ordinal() + 1) % options.length];
+                    btn.setMessage(requireToolsText(survRequireTools));
+                })
                 .bounds(fieldX, 0, fieldW, 18).build());
         widgetOrder.add(btnRequireTools);
         y += ROW_H;
 
-        var btnUseDurability = addRenderableWidget(Button.builder(
-                onOff(survUseDurability),
-                btn -> { survUseDurability = !survUseDurability; btn.setMessage(onOff(survUseDurability)); })
-                .bounds(fieldX, 0, fieldW, 18).build());
-        widgetOrder.add(btnUseDurability);
+        survDurabilityField = addIntField(fieldX, fieldW, scratch.survivalDurabilityPerBlock);
         y += ROW_H;
 
         y += SECTION_GAP;
@@ -231,7 +230,7 @@ public class ServerConfigScreen extends Screen {
         // Survival header
         y += ROW_H;
 
-        // 6 int fields + 4 toggles + 1 float field = 11 widgets
+        // 7 int fields + 3 buttons + 1 float field = 11 widgets
         for (int n = 0; n < 11; n++) { setPos(i++, fieldX, y); y += ROW_H; }
 
         y += SECTION_GAP;
@@ -266,7 +265,7 @@ public class ServerConfigScreen extends Screen {
         scratch.survivalOnlyPlacedBlocks = survOnlyPlacedBlocks;
         scratch.survivalMaxHardness = parseFloatOrDefault(survMaxHardnessField.getValue(), -1f);
         scratch.survivalRequireTools = survRequireTools;
-        scratch.survivalUseDurability = survUseDurability;
+        scratch.survivalDurabilityPerBlock = parseOrDefault(survDurabilityField.getValue(), 0);
 
         scratch.creativeReach = parseOrDefault(creReachField.getValue(), 64);
         scratch.creativeMaxBlocksPlaced = parseOrDefault(creMaxPlacedField.getValue(), 10000);
@@ -325,7 +324,7 @@ public class ServerConfigScreen extends Screen {
         drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.only_placed_blocks"); y += ROW_H;
         drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.max_hardness"); y += ROW_H;
         drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.require_tools"); y += ROW_H;
-        drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.use_durability"); y += ROW_H;
+        drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.durability_per_block"); y += ROW_H;
 
         y += SECTION_GAP;
 
@@ -406,15 +405,9 @@ public class ServerConfigScreen extends Screen {
         }
     }
 
-    /** Renders a tooltip, splitting the translated text on newlines for multi-line support. */
+    /** Renders a tooltip. Wraps it here, because Fabric would let a long line run off the screen. */
     private void renderMultiLineTooltip(GuiGraphics graphics, String key, int mouseX, int mouseY) {
-        String text = Component.translatable(key).getString();
-        String[] lines = text.split("\n");
-        List<Component> components = new ArrayList<>();
-        for (String line : lines) {
-            components.add(Component.literal(line));
-        }
-        graphics.renderTooltip(font, components, java.util.Optional.empty(), mouseX, mouseY);
+        graphics.renderTooltip(font, font.split(Component.translatable(key), 220), mouseX, mouseY);
     }
 
     private boolean isInRow(int mouseX, int mouseY, int left, int rowY) {
@@ -439,6 +432,14 @@ public class ServerConfigScreen extends Screen {
 
     private static Component onOff(boolean value) {
         return Component.translatable(value ? "effortlessbuilding.config.on" : "effortlessbuilding.config.off");
+    }
+
+    private static Component requireToolsText(ServerConfig.RequireTools value) {
+        return Component.translatable(switch (value) {
+            case OFF -> "effortlessbuilding.config.off";
+            case SOME -> "effortlessbuilding.config.require_tools.some";
+            case ALL -> "effortlessbuilding.config.require_tools.all";
+        });
     }
 
     private static String formatFloat(float v) {

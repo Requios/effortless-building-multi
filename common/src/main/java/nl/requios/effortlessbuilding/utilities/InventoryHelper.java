@@ -1,5 +1,6 @@
 package nl.requios.effortlessbuilding.utilities;
 
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -8,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.compat.ae2.AE2Integration;
 
 /**
@@ -125,59 +127,60 @@ public class InventoryHelper {
         }
     }
 
-    /**
-     * Checks if the player has a tool in their inventory that can correctly harvest the given block state.
-     * A block that doesn't require a correct tool returns true immediately.
-     */
-    public static boolean hasCorrectToolForBlock(Player player, BlockState state) {
-        if (!state.requiresCorrectToolForDrops()) return true;
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty() && stack.isCorrectToolForDrops(state)) {
-                return true;
-            }
-        }
-        return false;
+    /** Whether the player carries the tool that the Require Tools setting demands for this block, if any. */
+    public static boolean hasRequiredTool(Player player, BlockState state) {
+        boolean required = switch (ServerConfig.INSTANCE.survivalRequireTools) {
+            case OFF -> false;
+            case SOME -> state.requiresCorrectToolForDrops();
+            case ALL -> state.requiresCorrectToolForDrops() || hasOwnTool(state);
+        };
+        return !required || !findTool(player, state).isEmpty();
+    }
+
+    /** Whether some tool is made for this block. Blocks that break instantly, like flowers, never need one. */
+    private static boolean hasOwnTool(BlockState state) {
+        return state.getBlock().defaultDestroyTime() != 0
+                && (state.is(BlockTags.MINEABLE_WITH_AXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL)
+                || state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_HOE));
     }
 
     /**
-     * Finds the best tool in the player's inventory for the given block state.
-     * Returns the tool stack (with enchantments etc.) so it can be used for drop calculations.
-     * Falls back to the main hand item if no specific tool is found.
+     * Finds a suitable tool for the given block state, the one in the main hand first.
+     *
+     * @return the stack itself, or an empty stack if the player has none
+     */
+    private static ItemStack findTool(Player player, BlockState state) {
+        if (isToolFor(player.getMainHandItem(), state)) return player.getMainHandItem();
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (isToolFor(inv.getItem(i), state)) return inv.getItem(i);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static boolean isToolFor(ItemStack stack, BlockState state) {
+        if (stack.isEmpty()) return false;
+        if (stack.isCorrectToolForDrops(state)) return true;
+        // Shears on leaves are faster than a hand, but not "correct", since leaves need no tool in vanilla.
+        return ServerConfig.INSTANCE.survivalRequireTools == ServerConfig.RequireTools.ALL
+                && !state.requiresCorrectToolForDrops() && stack.getDestroySpeed(state) > 1;
+    }
+
+    /**
+     * Finds the tool to mine the given block state with, so its enchantments can be used for the drops.
+     * Falls back to the main hand item if there is no suitable tool.
      */
     public static ItemStack findCorrectTool(Player player, BlockState state) {
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty() && stack.isCorrectToolForDrops(state)) {
-                return stack;
-            }
-        }
-        return player.getMainHandItem();
+        ItemStack tool = findTool(player, state);
+        return tool.isEmpty() ? player.getMainHandItem() : tool;
     }
 
-    /**
-     * Finds the first tool in the player's inventory that can harvest the given block state
-     * and damages it by 1. If no specific tool is needed, damages the main hand item (if damageable).
-     */
-    public static void damageCorrectTool(Player player, BlockState state) {
+    /** Wears the tool from {@link #findCorrectTool} by {@code amount}, if it can wear at all. */
+    public static void damageCorrectTool(Player player, BlockState state, int amount) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) return;
-        ServerLevel serverLevel = serverPlayer.serverLevel();
-
-        Inventory inv = player.getInventory();
-        // First try to find a tool that matches the block
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty() && stack.isDamageableItem() && stack.isCorrectToolForDrops(state)) {
-                stack.hurtAndBreak(1, serverLevel, serverPlayer, item -> {});
-                return;
-            }
-        }
-        // If no specific tool found but block doesn't require one, damage main hand if it's a tool
-        ItemStack mainHand = player.getMainHandItem();
-        if (!mainHand.isEmpty() && mainHand.isDamageableItem()) {
-            mainHand.hurtAndBreak(1, serverLevel, serverPlayer, item -> {});
+        ItemStack tool = findCorrectTool(player, state);
+        if (!tool.isEmpty() && tool.isDamageableItem()) {
+            tool.hurtAndBreak(amount, serverPlayer.serverLevel(), serverPlayer, item -> {});
         }
     }
 

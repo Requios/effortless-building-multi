@@ -3,7 +3,10 @@ package nl.requios.effortlessbuilding.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.Locale;
 
 /**
  * Server-authoritative configuration.
@@ -12,6 +15,21 @@ import net.minecraft.world.entity.player.Player;
 public class ServerConfig {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    /** For which blocks a survival player needs a suitable tool in the inventory. */
+    public enum RequireTools {
+        OFF,
+        /** Only blocks that drop nothing without the right tool, such as stone and ores. */
+        SOME,
+        /** Every block that some tool is made for, so also wood and dirt. */
+        ALL;
+
+        private static RequireTools fromJson(JsonPrimitive json) {
+            // Up to version 4.4.1 this was on or off.
+            if (json.isBoolean()) return json.getAsBoolean() ? SOME : OFF;
+            return valueOf(json.getAsString().toUpperCase(Locale.ROOT));
+        }
+    }
 
     /** Shared instance — on the server it's loaded from disk, on the client it's synced via packet. */
     public static final ServerConfig INSTANCE = new ServerConfig();
@@ -26,8 +44,9 @@ public class ServerConfig {
     public boolean survivalAllowBreaking = true;
     public boolean survivalOnlyPlacedBlocks = true;
     public float survivalMaxHardness = -1f; // -1 = no limit
-    public boolean survivalRequireTools = false;
-    public boolean survivalUseDurability = false;
+    public RequireTools survivalRequireTools = RequireTools.OFF;
+    /** Durability the tool loses for every broken block. 0 = tools don't wear. */
+    public int survivalDurabilityPerBlock = 0;
 
     // --- General settings ---
     /** Show each player the welcome message once for this world. */
@@ -79,6 +98,8 @@ public class ServerConfig {
         survivalMaxArrayCount = Math.clamp(survivalMaxArrayCount, 1, 1000);
         survivalMaxArrayOffset = Math.clamp(survivalMaxArrayOffset, 1, 1000);
 
+        survivalDurabilityPerBlock = Math.clamp(survivalDurabilityPerBlock, 0, 10);
+
         creativeReach = Math.clamp(creativeReach, 1, 1000);
         creativeMaxBlocksPlaced = Math.clamp(creativeMaxBlocksPlaced, 1, 100000);
         creativeMaxBlocksPerAxis = Math.clamp(creativeMaxBlocksPerAxis, 1, 1000);
@@ -98,7 +119,7 @@ public class ServerConfig {
         this.survivalOnlyPlacedBlocks = other.survivalOnlyPlacedBlocks;
         this.survivalMaxHardness = other.survivalMaxHardness;
         this.survivalRequireTools = other.survivalRequireTools;
-        this.survivalUseDurability = other.survivalUseDurability;
+        this.survivalDurabilityPerBlock = other.survivalDurabilityPerBlock;
         this.showWelcomeMessage = other.showWelcomeMessage;
         this.showBuildModeHint = other.showBuildModeHint;
 
@@ -127,8 +148,8 @@ public class ServerConfig {
         obj.addProperty("survivalAllowBreaking", survivalAllowBreaking);
         obj.addProperty("survivalOnlyPlacedBlocks", survivalOnlyPlacedBlocks);
         obj.addProperty("survivalMaxHardness", survivalMaxHardness);
-        obj.addProperty("survivalRequireTools", survivalRequireTools);
-        obj.addProperty("survivalUseDurability", survivalUseDurability);
+        obj.addProperty("survivalRequireTools", survivalRequireTools.name().toLowerCase(Locale.ROOT));
+        obj.addProperty("survivalDurabilityPerBlock", survivalDurabilityPerBlock);
         obj.addProperty("showWelcomeMessage", showWelcomeMessage);
         obj.addProperty("showBuildModeHint", showBuildModeHint);
 
@@ -154,8 +175,10 @@ public class ServerConfig {
             if (obj.has("survivalAllowBreaking")) config.survivalAllowBreaking = obj.get("survivalAllowBreaking").getAsBoolean();
             if (obj.has("survivalOnlyPlacedBlocks")) config.survivalOnlyPlacedBlocks = obj.get("survivalOnlyPlacedBlocks").getAsBoolean();
             if (obj.has("survivalMaxHardness")) config.survivalMaxHardness = obj.get("survivalMaxHardness").getAsFloat();
-            if (obj.has("survivalRequireTools")) config.survivalRequireTools = obj.get("survivalRequireTools").getAsBoolean();
-            if (obj.has("survivalUseDurability")) config.survivalUseDurability = obj.get("survivalUseDurability").getAsBoolean();
+            if (obj.has("survivalRequireTools")) config.survivalRequireTools = RequireTools.fromJson(obj.getAsJsonPrimitive("survivalRequireTools"));
+            // Up to version 4.4.1 tools either wore normally or not at all.
+            if (obj.has("survivalUseDurability")) config.survivalDurabilityPerBlock = obj.get("survivalUseDurability").getAsBoolean() ? 1 : 0;
+            if (obj.has("survivalDurabilityPerBlock")) config.survivalDurabilityPerBlock = obj.get("survivalDurabilityPerBlock").getAsInt();
             if (obj.has("showWelcomeMessage")) config.showWelcomeMessage = obj.get("showWelcomeMessage").getAsBoolean();
             if (obj.has("showBuildModeHint")) config.showBuildModeHint = obj.get("showBuildModeHint").getAsBoolean();
 

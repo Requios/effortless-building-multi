@@ -89,7 +89,7 @@ Here's a small sample of what you can configure:
 * How far away you can place blocks
 * The maximum number of blocks placed at once
 * The maximum size of the mirror and array
-* Whether you can break and replace multiple blocks at once, including if tools are required, if they should use durability, etc. By default, you can break and replace blocks that you placed in the same play session.
+* Whether you can break and replace multiple blocks at once, including which blocks require tools, how much durability they use, etc. By default, you can break and replace blocks that you placed in the same play session.
 
 The functional settings can be found in the radial menu. On a server, you can only edit functional settings if you are an admin.
 

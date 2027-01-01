@@ -34,6 +34,7 @@ import nl.requios.effortlessbuilding.buildmode.buildmodes.Sphere;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.RandomizerSystem;
 import nl.requios.effortlessbuilding.config.ServerConfig;
+import nl.requios.effortlessbuilding.config.ServerConfig.RequireTools;
 import nl.requios.effortlessbuilding.item.RandomizerToolData;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.modifier.RadialMirrorModifier;
@@ -105,6 +106,12 @@ public final class BuildScenarios {
         tests.put("hollow_cone_has_no_gaps", BuildScenarios::hollowConeHasNoGaps);
         tests.put("undo_respects_protection", BuildScenarios::undoRespectsProtection);
         tests.put("claims_are_respected", BuildScenarios::claimsAreRespected);
+        tests.put("survival_limits_leave_creative_alone", BuildScenarios::survivalLimitsLeaveCreativeAlone);
+        tests.put("worn_out_tool_stops_breaking", BuildScenarios::wornOutToolStopsBreaking);
+        tests.put("worn_out_tool_stops_replacing", BuildScenarios::wornOutToolStopsReplacing);
+        tests.put("all_blocks_need_their_tool", BuildScenarios::allBlocksNeedTheirTool);
+        tests.put("tools_wear_by_the_set_amount", BuildScenarios::toolsWearByTheSetAmount);
+        tests.put("old_tool_settings_are_kept", BuildScenarios::oldToolSettingsAreKept);
         return tests;
     }
 
@@ -272,6 +279,117 @@ public final class BuildScenarios {
         player.setGameMode(GameType.CREATIVE);
         breakBlocks(BuildModeEnum.SINGLE, A, A);
         expectBlock(A, Blocks.AIR);
+    }
+
+    /** The way to keep the mod out of survival while allowing it in creative. */
+    private void survivalLimitsLeaveCreativeAlone() {
+        ServerConfig.INSTANCE.survivalMaxBlocksPlaced = 1;
+        ServerConfig.INSTANCE.survivalAllowBreaking = false;
+        hold(new ItemStack(Items.STONE, 64));
+        place(BuildModeEnum.FLOOR, A, A.offset(4, 0, 4), ReplaceMode.ONLY_AIR);
+        expectItems(Items.STONE, 63);
+        breakBlocks(BuildModeEnum.FLOOR, A, A.offset(4, 0, 4));
+        expectItems(Items.STONE, 63);
+
+        player.setGameMode(GameType.CREATIVE);
+        place(BuildModeEnum.FLOOR, A, A.offset(4, 0, 4), ReplaceMode.ONLY_AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.STONE);
+        breakBlocks(BuildModeEnum.FLOOR, A, A.offset(4, 0, 4));
+        for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.AIR);
+    }
+
+    private void wornOutToolStopsBreaking() {
+        row(Blocks.STONE, 5);
+        requireTools(RequireTools.SOME, 1);
+        player.getInventory().setItem(20, withUsesLeft(Items.IRON_PICKAXE, 3));
+        breakBlocks(BuildModeEnum.LINE, A, A.east(4));
+        expectItems(Items.COBBLESTONE, 3);
+        expectItems(Items.IRON_PICKAXE, 0);
+        expectRow(Blocks.STONE, 5, 2);
+
+        // A second tool takes over from the first.
+        player.getInventory().setItem(20, withUsesLeft(Items.IRON_PICKAXE, 1));
+        player.getInventory().setItem(21, withUsesLeft(Items.IRON_PICKAXE, 1));
+        breakBlocks(BuildModeEnum.LINE, A, A.east(4));
+        expectRow(Blocks.STONE, 5, 0);
+        expectItems(Items.COBBLESTONE, 5);
+    }
+
+    private void wornOutToolStopsReplacing() {
+        row(Blocks.STONE, 5);
+        requireTools(RequireTools.SOME, 1);
+        hold(new ItemStack(Items.OAK_PLANKS, 5));
+        player.getInventory().setItem(20, withUsesLeft(Items.IRON_PICKAXE, 2));
+        place(BuildModeEnum.LINE, A, A.east(4), ReplaceMode.BLOCKS_AND_AIR);
+        expectRow(Blocks.STONE, 5, 3);
+        expectItems(Items.OAK_PLANKS, 3);
+        expectItems(Items.COBBLESTONE, 2);
+    }
+
+    private void allBlocksNeedTheirTool() {
+        Block[] blocks = {Blocks.OAK_PLANKS, Blocks.DIRT, Blocks.OAK_LEAVES, Blocks.GLASS};
+        for (int i = 0; i < blocks.length; i++) helper.setBlock(A.east(i), blocks[i]);
+        requireTools(RequireTools.ALL, 0);
+
+        breakBlocks(BuildModeEnum.LINE, A, A.east(3));
+        for (int i = 0; i < 3; i++) expectBlock(A.east(i), blocks[i]);
+        expectBlock(A.east(3), Blocks.AIR); // no tool is made for glass
+
+        player.getInventory().setItem(20, new ItemStack(Items.SHEARS));
+        player.getInventory().setItem(21, new ItemStack(Items.WOODEN_AXE));
+        breakBlocks(BuildModeEnum.LINE, A, A.east(3));
+        expectItems(Items.OAK_LEAVES, 1);
+        expectItems(Items.OAK_PLANKS, 1);
+        expectBlock(A.east(), Blocks.DIRT);
+
+        requireTools(RequireTools.SOME, 0);
+        breakBlocks(BuildModeEnum.LINE, A, A.east(3));
+        expectItems(Items.DIRT, 1);
+    }
+
+    private void toolsWearByTheSetAmount() {
+        row(Blocks.OAK_PLANKS, 5);
+        requireTools(RequireTools.OFF, 4);
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        player.getInventory().setItem(20, axe);
+        breakBlocks(BuildModeEnum.LINE, A, A.east(4));
+        expectItems(Items.OAK_PLANKS, 5);
+        expect(axe.getDamageValue() == 20, "Expected 20 damage, got " + axe.getDamageValue());
+    }
+
+    private void oldToolSettingsAreKept() {
+        ServerConfig old = ServerConfig.fromJson("{\"survivalRequireTools\": true, \"survivalUseDurability\": true, \"creativeReach\": 77}");
+        expect(old.survivalRequireTools == RequireTools.SOME && old.survivalDurabilityPerBlock == 1, "Old settings were lost");
+        expect(old.creativeReach == 77, "Settings after the tool settings were lost");
+        ServerConfig off = ServerConfig.fromJson("{\"survivalRequireTools\": false, \"survivalUseDurability\": false}");
+        expect(off.survivalRequireTools == RequireTools.OFF && off.survivalDurabilityPerBlock == 0, "Old settings were turned on");
+
+        old.survivalRequireTools = RequireTools.ALL;
+        old.survivalDurabilityPerBlock = 99;
+        ServerConfig saved = ServerConfig.fromJson(old.toJson());
+        expect(saved.survivalRequireTools == RequireTools.ALL && saved.survivalDurabilityPerBlock == 10, "Settings changed by saving");
+    }
+
+    private void requireTools(RequireTools requireTools, int durabilityPerBlock) {
+        ServerConfig.INSTANCE.survivalOnlyPlacedBlocks = false;
+        ServerConfig.INSTANCE.survivalRequireTools = requireTools;
+        ServerConfig.INSTANCE.survivalDurabilityPerBlock = durabilityPerBlock;
+    }
+
+    private static ItemStack withUsesLeft(Item tool, int uses) {
+        ItemStack stack = new ItemStack(tool);
+        stack.setDamageValue(stack.getMaxDamage() - uses);
+        return stack;
+    }
+
+    private void row(Block block, int length) {
+        for (int i = 0; i < length; i++) helper.setBlock(A.east(i), block);
+    }
+
+    private void expectRow(Block block, int length, int count) {
+        int actual = 0;
+        for (int i = 0; i < length; i++) if (helper.getBlockState(A.east(i)).is(block)) actual++;
+        expect(actual == count, "Expected " + count + " blocks left, found " + actual);
     }
 
     private void adventureModeCannotBuild() {
