@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -387,7 +388,15 @@ public class BlockPreviewRenderer {
     }
 
     /**
-     * Routes all render type requests to {@link RenderType#translucent()} and
+     * Ordinary blocks are drawn without transparency, so those move to the translucent type. Chests, shulker
+     * boxes and the like have a texture sheet of their own, and would show random textures there.
+     */
+    private static RenderType previewRenderType(RenderType renderType) {
+        return renderType == Sheets.cutoutBlockSheet() ? RenderType.translucent() : renderType;
+    }
+
+    /**
+     * Routes ordinary blocks to {@link RenderType#translucent()} and
      * overrides the alpha channel on every vertex so the block preview appears
      * semi-transparent. All other vertex data (position, UV, lightmap, normal)
      * is forwarded unchanged.
@@ -405,8 +414,7 @@ public class BlockPreviewRenderer {
         public VertexConsumer getBuffer(RenderType renderType) {
             // Keep the original render type so entity-rendered blocks (beds, chests, banners)
             // retain their correct textures. Only override alpha on the vertex consumer.
-            var renderTypeToUse = renderType.toString().contains("entity_cutout") ? RenderType.translucent() : renderType;
-            return new AlphaVertexConsumer(delegate.getBuffer(renderTypeToUse), alpha);
+            return new AlphaVertexConsumer(delegate.getBuffer(previewRenderType(renderType)), alpha);
         }
     }
 
@@ -480,8 +488,7 @@ public class BlockPreviewRenderer {
 
         @Override
         public VertexConsumer getBuffer(RenderType renderType) {
-            var renderTypeToUse = renderType.toString().contains("entity_cutout") ? RenderType.translucent() : renderType;
-            return new TintedVertexConsumer(delegate.getBuffer(renderTypeToUse), r, g, b, a);
+            return new TintedVertexConsumer(delegate.getBuffer(previewRenderType(renderType)), r, g, b, a);
         }
     }
 
