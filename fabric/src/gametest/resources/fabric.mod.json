@@ -8,7 +8,7 @@
             "nl.requios.effortlessbuilding.gametest.FabricGameTests"
         ],
         "client": [
-            "nl.requios.effortlessbuilding.gametest.ClientTest"
+            "nl.requios.effortlessbuilding.gametest.FabricClientTest"
         ],
         "fabric-gametest": [
             "nl.requios.effortlessbuilding.gametest.FabricGameTests"

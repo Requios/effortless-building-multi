@@ -3,7 +3,7 @@ plugins {
     id 'fabric-loom' version '1.8-SNAPSHOT' apply false
     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
     id 'net.neoforged.moddev.legacyforge' version '2.0.78' apply false
-    // Forgix merges Fabric + NeoForge JARs into one universal JAR
+    // Forgix merges Fabric + Forge JARs into one universal JAR
     id 'io.github.pacifistmc.forgix' version '1.2.9'
 }
 
@@ -15,8 +15,8 @@ forgix {
     fabric {
         jarLocation = "build/libs/effortlessbuilding-fabric-${project.property('minecraft_version')}-${version}.jar"
     }
-    neoforge {
-        jarLocation = "build/libs/effortlessbuilding-neoforge-${project.property('minecraft_version')}-${version}.jar"
+    forge {
+        jarLocation = "build/libs/effortlessbuilding-forge-${project.property('minecraft_version')}-${version}.jar"
     }
 }
 
@@ -34,7 +34,7 @@ tasks.named('mergeJars').configure {
         zipIn.entries().each { entry ->
             def name = entry.name
             // Fix double-prefixed service file names
-            ['fabric', 'neoforge'].each { loader ->
+            ['fabric', 'forge'].each { loader ->
                 def doublePrefix = "META-INF/services/${loader}.${loader}."
                 def singlePrefix = "META-INF/services/${loader}."
                 if (name.startsWith(doublePrefix)) {
@@ -46,7 +46,7 @@ tasks.named('mergeJars').configure {
             // Also fix content inside service files
             if (name.startsWith('META-INF/services/')) {
                 def text = new String(content, 'UTF-8')
-                ['fabric', 'neoforge'].each { loader ->
+                ['fabric', 'forge'].each { loader ->
                     text = text.replace("${loader}.${loader}.", "${loader}.")
                 }
                 content = text.getBytes('UTF-8')

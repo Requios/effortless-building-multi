@@ -40,4 +40,5 @@ plugins {
 rootProject.name = 'effortless-building-multi'
 include('common')
 include('fabric')
-// The Forge module (which also covers NeoForge 1.20.1) replaces neoforge/ and is not ported yet.
+// Also covers NeoForge 1.20.1.
+include('forge')

@@ -1,13 +1,13 @@
 # AGENTS.md
 
 ## Quick Orientation
-- Target: Minecraft `1.21.1`, Java `21`, primary loaders are `fabric` and `neoforge`.
+- Target: Minecraft `1.20.1`, Java `17`, loaders are `fabric` and `forge`. The Forge jar also runs on NeoForge 1.20.1.
 - Put shared gameplay logic in `common/`; loader projects should only contain bootstrap/events/platform glue.
 - Read first: `BuildPipeline.java`, `BuildPipelineClient.java`, `PacketHandler.java`.
 
 ## Project Structure
 - `common/` — shared code compiled into all loaders
-- `neoforge/` — NeoForge-specific entry points and event handlers
+- `forge/` — Forge-specific entry points and event handlers
 - `fabric/` — Fabric-specific entry points
 
 ## How It Works
@@ -43,7 +43,7 @@ While the player is mid-sequence (between clicks), `BuildPipelineClient.getPrevi
 ## Gradle Commands
 ```powershell
 .\gradlew.bat :common:compileJava
-.\gradlew.bat :fabric:compileJava :neoforge:compileJava
+.\gradlew.bat :fabric:compileJava :forge:compileJava
 .\gradlew.bat :fabric:runClient
-.\gradlew.bat :neoforge:runClient
+.\gradlew.bat :forge:runClient
 ```

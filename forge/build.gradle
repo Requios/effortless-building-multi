@@ -1,0 +1,83 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+sourceSets {
+    gametest {
+        java.srcDir project(':common').file('src/gametest/java')
+        resources.srcDir project(':common').file('src/gametest/resources')
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+// The same jar also runs on NeoForge 1.20.1, which still has the packages and mod id of Forge.
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    // Automatically enable AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        effortlessbuilding_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        configureEach {
+            loadedMods = [mods.named(mod_id).get()]
+            ideName = "Forge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+            gameDirectory = file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = file('runs/server')
+        }
+        // In-game tests, shared with the other loaders. Run with: gradlew :forge:runGameTestServer
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = layout.buildDirectory.dir('gametest').get()
+            systemProperty('forge.enabledGameTestNamespaces', 'effortlessbuilding_gametest')
+            loadedMods = [mods.named(mod_id).get(), mods.named('effortlessbuilding_gametest').get()]
+        }
+        // Plays through the mod in a real client. Run with: gradlew :forge:runClientTest
+        clientTest {
+            client()
+            sourceSet = sourceSets.gametest
+            gameDirectory = layout.buildDirectory.dir('clienttest').get()
+            systemProperty('effortlessbuilding.clienttest', 'true')
+            programArguments.addAll('--username', 'Dev', '--width', '1280', '--height', '720')
+            loadedMods = [mods.named(mod_id).get(), mods.named('effortlessbuilding_gametest').get()]
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+    config "${mod_id}.forge.mixins.json"
+}
+
+jar {
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json,${mod_id}.forge.mixins.json")
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    // Required for compilation because common module source files are compiled here too.
+    modCompileOnly("appeng:appliedenergistics2-forge:${ae2_version}") { transitive = false }
+}
