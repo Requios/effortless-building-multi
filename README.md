@@ -7,7 +7,7 @@ Many mods make it easier to break blocks, but not many focus on placing them. Ev
 * Undo and redo
 * Fully supported in survival mode
 
-_This description is for version 4 of the mod, for Minecraft 1.21 and up. Older Minecraft versions use version 3, which works differently._
+_This description is for version 4 of the mod, for Minecraft 1.21 and up, with a beta for 1.20.1. Other Minecraft versions use version 3, which works differently._
 
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/effortless-building) | [Modrinth](https://modrinth.com/mod/effortless-building)
 
@@ -97,7 +97,7 @@ The functional settings can be found in the radial menu. On a server, you can on
 ![Functional Settings](https://media.forgecdn.net/attachments/1718/579/2026-06-05_15-46-00-png.png)
 
 ## Mod Support
-* **Applied Energistics 2** (NeoForge only): carry a linked wireless terminal and blocks are taken from your ME network while building. A terminal in a Curios slot works too.
+* **Applied Energistics 2** (not on Fabric): carry a linked wireless terminal and blocks are taken from your ME network while building. A terminal in a Curios slot works too.
 * **Open Parties and Claims**: you can only build and break where the claims allow it. Other protection mods are respected where possible.
 * **Mod Menu** (Fabric only): opens the visual settings.
 
@@ -133,13 +133,13 @@ _"How do I increase my reach?"_
 Change Reach in the functional settings. Version 4 doesn't have the reach upgrades from version 3.
 
 _"Where is the Randomizer Bag?"_  
-In version 4 it is replaced by the Randomizer Tool.
+In version 4 it is replaced by the Randomizer Tool. Updating from version 3 on 1.20.1? Right-click your old bags to take your blocks out.
 
 _"My game lags when I build something big. What can I do?"_  
 Lower Max Block Previews in the visual settings. You will still see the outline of the whole shape.
 
 _"Will there be a Forge version for 1.21 and up?"_  
-No, version 4 is only for NeoForge and Fabric.
+No, for 1.21 and up version 4 is only for NeoForge and Fabric. Only the 1.20.1 version also works on Forge.
 
 _"Am I allowed to make my own version of this mod?"_  
 Yes, as long as you comply with the LGPL-3.0 license (usually this means: link to this page, license your modification under LGPL-3.0, make the code visible and state significant changes).
