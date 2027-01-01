@@ -133,7 +133,7 @@ public class NeoForgeClientSetup {
         @SubscribeEvent
         public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
             if (!event.getEntity().level().isClientSide()) return;
-            if (!BuildPipelineClient.shouldInterceptPlacing()) return;
+            if (!BuildPipelineClient.shouldInterceptBreaking()) return;
             var player = event.getEntity();
             if (player.getMainHandItem().isEmpty()
                     || BuildPipeline.isBuildTriggerItem(player.getMainHandItem())
