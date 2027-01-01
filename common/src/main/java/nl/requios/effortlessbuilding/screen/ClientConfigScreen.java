@@ -8,10 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import nl.requios.effortlessbuilding.config.ClientConfig;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
 public class ClientConfigScreen extends Screen {
 
     private static final int PANEL_W = 320;
@@ -196,12 +192,8 @@ public class ClientConfigScreen extends Screen {
                 String text = Component.translatable(tooltipKey).getString();
                 // Don't show tooltip if translation is missing (returns the key itself)
                 if (!text.equals(tooltipKey)) {
-                    String[] lines = text.split("\n");
-                    List<Component> components = new ArrayList<>();
-                    for (String line : lines) {
-                        components.add(Component.literal(line));
-                    }
-                    graphics.renderTooltip(font, components, Optional.empty(), mouseX, mouseY);
+                    // Wrap here, because Fabric would let a long line run off the screen
+                    graphics.renderTooltip(font, font.split(Component.literal(text), 220), mouseX, mouseY);
                 }
                 return;
             }
