@@ -165,8 +165,8 @@ public class BuildPipeline {
             blockSet.add(new BlockEntry(pos));
         }
         if (!positions.isEmpty()) {
-            blockSet.firstPos = positions.getFirst();
-            blockSet.lastPos = positions.getLast();
+            blockSet.firstPos = positions.get(0);
+            blockSet.lastPos = positions.get(positions.size() - 1);
         }
         return blockSet;
     }

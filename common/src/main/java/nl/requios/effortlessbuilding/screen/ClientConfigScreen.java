@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import nl.requios.effortlessbuilding.config.ClientConfig;
 
 public class ClientConfigScreen extends Screen {
@@ -128,7 +129,7 @@ public class ClientConfigScreen extends Screen {
     }
 
     private void stepMaxPreviews(int delta) {
-        maxBlockPreviews = Math.clamp(maxBlockPreviews + delta,
+        maxBlockPreviews = Mth.clamp(maxBlockPreviews + delta,
                 ClientConfig.MIN_MAX_BLOCK_PREVIEWS, ClientConfig.MAX_MAX_BLOCK_PREVIEWS);
         maxPreviewsField.setValue(String.valueOf(maxBlockPreviews));
     }
@@ -149,12 +150,13 @@ public class ClientConfigScreen extends Screen {
     // =========================================================================
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         guiGraphics.fill(0, 0, this.width, this.height, 150 << 24);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
 
         int left = (width - PANEL_W) / 2;
@@ -202,7 +204,7 @@ public class ClientConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
         // Allow scrolling over the max previews field
         if (maxPreviewsField != null
                 && mouseX >= maxPreviewsField.getX() && mouseX <= maxPreviewsField.getX() + maxPreviewsField.getWidth()
@@ -210,7 +212,7 @@ public class ClientConfigScreen extends Screen {
             stepMaxPreviews(verticalAmount > 0 ? 50 : -50);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        return super.mouseScrolled(mouseX, mouseY, verticalAmount);
     }
 
     // =========================================================================

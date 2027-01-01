@@ -2,6 +2,7 @@ package nl.requios.effortlessbuilding.modifier;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.config.ServerConfig;
@@ -34,9 +35,9 @@ public class ArrayModifier extends AbstractModifier {
         int maxCount = ServerConfig.INSTANCE.getMaxArrayCount(player);
         int maxOffset = ServerConfig.INSTANCE.getMaxArrayOffset(player);
         int effectiveCount = Math.min(count, maxCount);
-        int effOffsetX = Math.clamp(offsetX, -maxOffset, maxOffset);
-        int effOffsetY = Math.clamp(offsetY, -maxOffset, maxOffset);
-        int effOffsetZ = Math.clamp(offsetZ, -maxOffset, maxOffset);
+        int effOffsetX = Mth.clamp(offsetX, -maxOffset, maxOffset);
+        int effOffsetY = Mth.clamp(offsetY, -maxOffset, maxOffset);
+        int effOffsetZ = Mth.clamp(offsetZ, -maxOffset, maxOffset);
         List<BlockPos> snapshot = new ArrayList<>(blocks.keySet());
         for (int i = 1; i <= effectiveCount; i++) {
             int dx = effOffsetX * i, dy = effOffsetY * i, dz = effOffsetZ * i;

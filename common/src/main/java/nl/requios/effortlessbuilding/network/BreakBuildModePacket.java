@@ -2,8 +2,6 @@ package nl.requios.effortlessbuilding.network;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.Constants;
 import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
@@ -25,28 +23,24 @@ public record BreakBuildModePacket(
         ModeOptions.ActionEnum circleStart,
         ModeOptions.ActionEnum orientation,
         boolean protectTileEntities
-) implements CustomPacketPayload {
+) implements ModPacket {
 
     public static final Type<BreakBuildModePacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "break_build_mode"));
+            new Type<>(new ResourceLocation(Constants.MOD_ID, "break_build_mode"), BreakBuildModePacket::decode);
 
-    public static final StreamCodec<FriendlyByteBuf, BreakBuildModePacket> STREAM_CODEC = StreamCodec.of(
-            BreakBuildModePacket::encode,
-            BreakBuildModePacket::decode
-    );
-
-    private static void encode(FriendlyByteBuf buf, BreakBuildModePacket p) {
-        buf.writeVarInt(p.buildMode.ordinal());
-        buf.writeLong(p.firstPos.asLong());
-        buf.writeLong(p.secondPos.asLong());
-        buf.writeBoolean(p.thirdPos != null);
-        if (p.thirdPos != null) buf.writeLong(p.thirdPos.asLong());
-        buf.writeVarInt(p.fill.ordinal());
-        buf.writeVarInt(p.cubeFill.ordinal());
-        buf.writeVarInt(p.raisedEdge.ordinal());
-        buf.writeVarInt(p.circleStart.ordinal());
-        buf.writeVarInt(p.orientation.ordinal());
-        buf.writeBoolean(p.protectTileEntities);
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(buildMode.ordinal());
+        buf.writeLong(firstPos.asLong());
+        buf.writeLong(secondPos.asLong());
+        buf.writeBoolean(thirdPos != null);
+        if (thirdPos != null) buf.writeLong(thirdPos.asLong());
+        buf.writeVarInt(fill.ordinal());
+        buf.writeVarInt(cubeFill.ordinal());
+        buf.writeVarInt(raisedEdge.ordinal());
+        buf.writeVarInt(circleStart.ordinal());
+        buf.writeVarInt(orientation.ordinal());
+        buf.writeBoolean(protectTileEntities);
     }
 
     private static BreakBuildModePacket decode(FriendlyByteBuf buf) {
@@ -64,7 +58,7 @@ public record BreakBuildModePacket(
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<BreakBuildModePacket> type() {
         return TYPE;
     }
 }

@@ -13,6 +13,8 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.level.Level;
 import nl.requios.effortlessbuilding.menu.RandomizerMenu;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -37,7 +39,7 @@ public class RandomizerToolItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context,
+    public void appendHoverText(ItemStack stack, @Nullable Level level,
                                 List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("item.effortlessbuilding.randomizer_tool.when_in_hand")
                 .withStyle(ChatFormatting.GRAY));

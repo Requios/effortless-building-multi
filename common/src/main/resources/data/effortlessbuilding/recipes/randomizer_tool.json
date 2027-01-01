@@ -12,7 +12,7 @@
     "R": { "item": "minecraft:redstone" }
   },
   "result": {
-    "id": "effortlessbuilding:randomizer_tool",
+    "item": "effortlessbuilding:randomizer_tool",
     "count": 1
   }
 }

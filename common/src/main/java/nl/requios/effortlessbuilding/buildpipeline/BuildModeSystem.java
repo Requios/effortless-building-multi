@@ -71,8 +71,8 @@ public class BuildModeSystem implements IBuildSystem {
             blocks.add(new BlockEntry(pos));
         }
         if (!rawPositions.isEmpty()) {
-            blocks.firstPos = rawPositions.getFirst();
-            blocks.lastPos = rawPositions.getLast();
+            blocks.firstPos = rawPositions.get(0);
+            blocks.lastPos = rawPositions.get(rawPositions.size() - 1);
         }
     }
 }

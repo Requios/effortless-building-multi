@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.UpdateServerConfigC2SPacket;
@@ -302,13 +303,14 @@ public class ServerConfigScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         guiGraphics.fill(0, 0, this.width, this.height, 150 << 24);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Render widgets (fields, toggles) via super
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
 
         int left = (width - PANEL_W) / 2;
@@ -431,8 +433,8 @@ public class ServerConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        scrollOffset = Math.clamp((int) (scrollOffset - verticalAmount * 10), 0, maxScroll);
+    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
+        scrollOffset = Mth.clamp((int) (scrollOffset - verticalAmount * 10), 0, maxScroll);
         repositionWidgets();
         return true;
     }

@@ -161,13 +161,13 @@ public class RandomizerMenu extends AbstractContainerMenu {
 
     /**
      * The randomizer persists item identifiers, rather than complete item stacks.
-     * Reject component-bearing stacks so their contents or mod data cannot silently
+     * Reject stacks with data of their own so their contents or mod data cannot silently
      * disappear when they are used as a palette entry.
      */
     private static boolean isSafePaletteBlock(ItemStack stack) {
         return stack.getItem() instanceof BlockItem
                 && BuildPipeline.isBuildTriggerItem(stack)
-                && stack.getComponentsPatch().isEmpty();
+                && !stack.hasTag();
     }
 
     @Override

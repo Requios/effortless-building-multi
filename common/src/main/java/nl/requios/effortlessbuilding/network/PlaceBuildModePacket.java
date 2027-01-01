@@ -3,8 +3,6 @@ package nl.requios.effortlessbuilding.network;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import nl.requios.effortlessbuilding.Constants;
@@ -47,34 +45,30 @@ public record PlaceBuildModePacket(
         BuildSettings.ReplaceMode replaceMode,
         boolean protectTileEntities,
         long randomizerSeed
-) implements CustomPacketPayload {
+) implements ModPacket {
 
     public static final Type<PlaceBuildModePacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "place_build_mode"));
+            new Type<>(new ResourceLocation(Constants.MOD_ID, "place_build_mode"), PlaceBuildModePacket::decode);
 
-    public static final StreamCodec<FriendlyByteBuf, PlaceBuildModePacket> STREAM_CODEC = StreamCodec.of(
-            PlaceBuildModePacket::encode,
-            PlaceBuildModePacket::decode
-    );
-
-    private static void encode(FriendlyByteBuf buf, PlaceBuildModePacket p) {
-        buf.writeVarInt(p.buildMode.ordinal());
-        buf.writeLong(p.firstPos.asLong());
-        buf.writeLong(p.secondPos.asLong());
-        buf.writeBoolean(p.thirdPos != null);
-        if (p.thirdPos != null) buf.writeLong(p.thirdPos.asLong());
-        buf.writeVarInt(p.hitFace.ordinal());
-        buf.writeDouble(p.hitLocation.x);
-        buf.writeDouble(p.hitLocation.y);
-        buf.writeDouble(p.hitLocation.z);
-        buf.writeVarInt(p.fill.ordinal());
-        buf.writeVarInt(p.cubeFill.ordinal());
-        buf.writeVarInt(p.raisedEdge.ordinal());
-        buf.writeVarInt(p.circleStart.ordinal());
-        buf.writeVarInt(p.orientation.ordinal());
-        buf.writeVarInt(p.replaceMode.ordinal());
-        buf.writeBoolean(p.protectTileEntities);
-        buf.writeLong(p.randomizerSeed);
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(buildMode.ordinal());
+        buf.writeLong(firstPos.asLong());
+        buf.writeLong(secondPos.asLong());
+        buf.writeBoolean(thirdPos != null);
+        if (thirdPos != null) buf.writeLong(thirdPos.asLong());
+        buf.writeVarInt(hitFace.ordinal());
+        buf.writeDouble(hitLocation.x);
+        buf.writeDouble(hitLocation.y);
+        buf.writeDouble(hitLocation.z);
+        buf.writeVarInt(fill.ordinal());
+        buf.writeVarInt(cubeFill.ordinal());
+        buf.writeVarInt(raisedEdge.ordinal());
+        buf.writeVarInt(circleStart.ordinal());
+        buf.writeVarInt(orientation.ordinal());
+        buf.writeVarInt(replaceMode.ordinal());
+        buf.writeBoolean(protectTileEntities);
+        buf.writeLong(randomizerSeed);
     }
 
     private static PlaceBuildModePacket decode(FriendlyByteBuf buf) {
@@ -98,7 +92,7 @@ public record PlaceBuildModePacket(
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<PlaceBuildModePacket> type() {
         return TYPE;
     }
 }

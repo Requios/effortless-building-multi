@@ -1,5 +1,6 @@
 package nl.requios.effortlessbuilding.config;
 
+import net.minecraft.util.Mth;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -71,11 +72,11 @@ public class ClientConfig {
     // --- Setters (clamped) ---
 
     public void setPreviewBlockSize(float value) {
-        this.previewBlockSize = Math.clamp(value, MIN_PREVIEW_BLOCK_SIZE, MAX_PREVIEW_BLOCK_SIZE);
+        this.previewBlockSize = Mth.clamp(value, MIN_PREVIEW_BLOCK_SIZE, MAX_PREVIEW_BLOCK_SIZE);
     }
 
     public void setPreviewBlockTransparency(float value) {
-        this.previewBlockTransparency = Math.clamp(value, MIN_PREVIEW_BLOCK_TRANSPARENCY, MAX_PREVIEW_BLOCK_TRANSPARENCY);
+        this.previewBlockTransparency = Mth.clamp(value, MIN_PREVIEW_BLOCK_TRANSPARENCY, MAX_PREVIEW_BLOCK_TRANSPARENCY);
     }
 
     public void setProtectTileEntities(boolean value) {
@@ -83,7 +84,7 @@ public class ClientConfig {
     }
 
     public void setMaxBlockPreviews(int value) {
-        this.maxBlockPreviews = Math.clamp(value, MIN_MAX_BLOCK_PREVIEWS, MAX_MAX_BLOCK_PREVIEWS);
+        this.maxBlockPreviews = Mth.clamp(value, MIN_MAX_BLOCK_PREVIEWS, MAX_MAX_BLOCK_PREVIEWS);
     }
 
     public void setUndoRequiresCtrl(boolean value) {

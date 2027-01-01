@@ -20,15 +20,11 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    modImplementation("com.terraformersmc:modmenu:11.0.3") { transitive = false }
-//    modRuntimeOnly("maven.modrinth:sodium:mc1.21.1-0.6.13-fabric") { transitive = false }
-//    modRuntimeOnly("maven.modrinth:sodium-extra:mc1.21.1-0.6.0+fabric") { transitive = false }
+    modImplementation("com.terraformersmc:modmenu:7.2.0") { transitive = false }
 
     // Required for compilation because common module source files are compiled here too.
     // Only needed during compilation — the mod gracefully handles AE2 absence at runtime.
-    compileOnly("org.appliedenergistics:appliedenergistics2:${ae2_version}")
-//    modRuntimeOnly("org.appliedenergistics:appliedenergistics2:${ae2_version}")
-    // Note: AE2 does not have a 1.21.1 fabric release yet
+    modCompileOnly("appeng:appliedenergistics2-fabric:${ae2_version}") { transitive = false }
 }
 
 loom {
@@ -75,6 +71,14 @@ loom {
             vmArg '-Dfabric-api.gametest'
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest/report.xml"
             runDir('build/gametest')
+        }
+        clientTest {
+            client()
+            setConfigName('Fabric Client Test')
+            source sourceSets.gametest
+            vmArg '-Deffortlessbuilding.clienttest=true'
+            runDir('build/clienttest')
+            programArgs '--username', 'Dev', '--width', '1280', '--height', '720'
         }
     }
 }

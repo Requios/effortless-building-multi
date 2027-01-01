@@ -22,7 +22,7 @@ import nl.requios.effortlessbuilding.modifier.RadialMirrorModifier;
 public class ModifierRenderer {
 
     private static final ResourceLocation BLANK_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "textures/special/blank.png");
+            new ResourceLocation("effortlessbuilding", "textures/special/blank.png");
 
     /** Number of line segments used to approximate a radial circle. */
     private static final int CIRCLE_SEGMENTS = 64;
@@ -164,10 +164,10 @@ public class ModifierRenderer {
                                  float x3, float y3, float z3,
                                  float nx, float ny, float nz,
                                  int r, int g, int b, int a) {
-        consumer.addVertex(pose, x0, y0, z0).setColor(r, g, b, a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x3, y3, z3).setColor(r, g, b, a).setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
+        consumer.vertex(pose.pose(), x0, y0, z0).color(r, g, b, a).uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        consumer.vertex(pose.pose(), x1, y1, z1).color(r, g, b, a).uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        consumer.vertex(pose.pose(), x2, y2, z2).color(r, g, b, a).uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        consumer.vertex(pose.pose(), x3, y3, z3).color(r, g, b, a).uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
     }
 }
 

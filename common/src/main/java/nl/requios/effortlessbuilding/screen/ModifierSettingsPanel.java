@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.modifier.ArrayModifier;
 import nl.requios.effortlessbuilding.modifier.IModifier;
@@ -87,26 +88,26 @@ public class ModifierSettingsPanel {
 
         final int max = maxSize;
         widgets.addIntField(sx, vecY + ROW_GAP, String.valueOf(mirror.size),
-                v -> mirror.size = Math.clamp(v, 1, max));
+                v -> mirror.size = Mth.clamp(v, 1, max));
     }
 
     private void buildArrayWidgets(ArrayModifier array, int sx, int sy, int maxCount, int maxOffset) {
         final int countMax = maxCount;
         widgets.addIntField(sx, sy, String.valueOf(array.count),
-                v -> array.count = Math.clamp(v, 0, countMax));
+                v -> array.count = Mth.clamp(v, 0, countMax));
 
         int vecY = sy + ROW_GAP + VEC3_EXTRA_Y;
         final int offMax = maxOffset;
         widgets.addVec3IntField(sx, vecY,
                 array.offsetX, array.offsetY, array.offsetZ,
-                v -> array.offsetX = Math.clamp(v, -offMax, offMax),
-                v -> array.offsetY = Math.clamp(v, -offMax, offMax),
-                v -> array.offsetZ = Math.clamp(v, -offMax, offMax));
+                v -> array.offsetX = Mth.clamp(v, -offMax, offMax),
+                v -> array.offsetY = Mth.clamp(v, -offMax, offMax),
+                v -> array.offsetZ = Mth.clamp(v, -offMax, offMax));
     }
 
     private void buildRadialWidgets(RadialMirrorModifier radial, int sx, int sy, int maxSize) {
         widgets.addIntField(sx, sy, String.valueOf(radial.slices),
-                v -> radial.slices = Math.clamp(v, 2, 32));
+                v -> radial.slices = Mth.clamp(v, 2, 32));
         widgets.addCheckbox(sx, sy + ROW_GAP + 3, I18n.get("effortlessbuilding.modifier_settings.mirror_slices"), radial.mirrorSlices,
                 () -> { radial.mirrorSlices = !radial.mirrorSlices; rebuildWidgets.run(); });
 
@@ -122,7 +123,7 @@ public class ModifierSettingsPanel {
 
         final int max = maxSize;
         widgets.addIntField(sx, vecY + ROW_GAP, String.valueOf(radial.size),
-                v -> radial.size = Math.clamp(v, 1, max));
+                v -> radial.size = Mth.clamp(v, 1, max));
     }
 
     private static BlockPos playerBlockPos() {

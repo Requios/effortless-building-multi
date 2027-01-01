@@ -105,7 +105,7 @@ public class ItemUsageTracker {
 
         // A held stack with its own data is only ever placed from that stack (see PacketHandler).
         ItemStack held = player.getMainHandItem();
-        if (held.is(heldItem) && !held.getComponentsPatch().isEmpty()) {
+        if (held.is(heldItem) && held.hasTag()) {
             have = held.getCount();
             inInventory.put(heldItem, have);
             markMissing(player, heldItem, positions, have);

@@ -15,7 +15,7 @@ public class RandomizerScreen extends AbstractContainerScreen<RandomizerMenu> {
     private static final int RATIO_Y = 19;
     private static final int RATIO_WIDTH = 16;
     private static final int RATIO_HEIGHT = 14;
-    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation BACKGROUND = new ResourceLocation(
             Constants.MOD_ID, "textures/gui/container/randomizertool.png");
 
     public RandomizerScreen(RandomizerMenu menu, Inventory playerInventory, Component title) {
@@ -32,6 +32,7 @@ public class RandomizerScreen extends AbstractContainerScreen<RandomizerMenu> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderRatios(graphics, mouseX, mouseY);
         renderTooltip(graphics, mouseX, mouseY);
@@ -43,10 +44,10 @@ public class RandomizerScreen extends AbstractContainerScreen<RandomizerMenu> {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
         int slot = getHoveredRatio(mouseX, mouseY);
         if (slot < 0 || verticalAmount == 0) {
-            return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+            return super.mouseScrolled(mouseX, mouseY, verticalAmount);
         }
 
         int delta = verticalAmount > 0 ? 1 : -1;

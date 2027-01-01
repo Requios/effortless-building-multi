@@ -1,10 +1,10 @@
 plugins {
     id 'multiloader-common'
-    id 'net.neoforged.moddev'
+    id 'net.neoforged.moddev.legacyforge'
 }
 
-neoForge {
-    neoFormVersion = neo_form_version
+legacyForge {
+    mcpVersion = minecraft_version
     // Automatically enable AccessTransformers if the file exists
     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
@@ -25,8 +25,8 @@ dependencies {
     // Applied Energistics 2 — optional integration for pulling building materials from ME network.
     // This is compileOnly so the JAR does not depend on AE2 at runtime.
     // Adjust the version to match the AE2 release for your target Minecraft version.
-    // Available on Maven Central: https://central.sonatype.com/artifact/org.appliedenergistics/appliedenergistics2
-    compileOnly("org.appliedenergistics:appliedenergistics2:${ae2_version}")
+    // Only the loader specific builds exist for 1.20.1, and the code used here is the same in both.
+    modCompileOnly("appeng:appliedenergistics2-forge:${ae2_version}") { transitive = false }
 }
 
 configurations {

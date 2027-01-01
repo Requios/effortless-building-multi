@@ -88,12 +88,12 @@ public class RenderHandler {
         // Sound tick on preview size change.
         if (sequenceActive && positions.size() != lastPreviewSize) {
             SoundType soundType = isBreaking
-                    ? mc.level.getBlockState(positions.getFirst()).getSoundType()
+                    ? mc.level.getBlockState(positions.get(0)).getSoundType()
                     : (mc.player.getMainHandItem().getItem() instanceof BlockItem blockItem
                             ? blockItem.getBlock().defaultBlockState().getSoundType()
                             : SoundType.STONE);
             var sound = isBreaking ? soundType.getBreakSound() : soundType.getPlaceSound();
-            mc.level.playLocalSound(positions.getFirst(), sound, SoundSource.BLOCKS,
+            mc.level.playLocalSound(positions.get(0), sound, SoundSource.BLOCKS,
                     soundType.getVolume() * 0.25f, soundType.getPitch(), false);
         }
         lastPreviewSize = positions.size();

@@ -1,8 +1,6 @@
 package nl.requios.effortlessbuilding.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.Constants;
 
@@ -12,18 +10,14 @@ import nl.requios.effortlessbuilding.Constants;
  *
  * <p>Payload is the full modifier list serialized as a JSON string.
  */
-public record UpdateModifiersC2SPacket(String json) implements CustomPacketPayload {
+public record UpdateModifiersC2SPacket(String json) implements ModPacket {
 
     public static final Type<UpdateModifiersC2SPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "update_modifiers"));
+            new Type<>(new ResourceLocation(Constants.MOD_ID, "update_modifiers"), UpdateModifiersC2SPacket::decode);
 
-    public static final StreamCodec<FriendlyByteBuf, UpdateModifiersC2SPacket> STREAM_CODEC = StreamCodec.of(
-            UpdateModifiersC2SPacket::encode,
-            UpdateModifiersC2SPacket::decode
-    );
-
-    private static void encode(FriendlyByteBuf buf, UpdateModifiersC2SPacket p) {
-        buf.writeUtf(p.json);
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeUtf(json);
     }
 
     private static UpdateModifiersC2SPacket decode(FriendlyByteBuf buf) {
@@ -31,7 +25,7 @@ public record UpdateModifiersC2SPacket(String json) implements CustomPacketPaylo
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<UpdateModifiersC2SPacket> type() {
         return TYPE;
     }
 }

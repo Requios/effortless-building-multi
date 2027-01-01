@@ -212,10 +212,10 @@ public class PacketHandler {
             }
         } else if (held.getItem() instanceof BlockItem blockItem) {
             Item heldItem = held.getItem();
-            // Components belong to this exact stack. Do not let a filled or otherwise
+            // Item data belongs to this exact stack. Do not let a filled or otherwise
             // customised block borrow plain copies from the inventory/AE2 network,
             // because that would duplicate its data onto those copies.
-            boolean hasStackData = !held.getComponentsPatch().isEmpty();
+            boolean hasStackData = held.hasTag();
 
             // Determine how many blocks we can afford BEFORE placing any
             int available;

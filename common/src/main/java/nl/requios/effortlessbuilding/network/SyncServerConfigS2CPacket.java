@@ -1,8 +1,6 @@
 package nl.requios.effortlessbuilding.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.Constants;
 
@@ -10,18 +8,14 @@ import nl.requios.effortlessbuilding.Constants;
  * Sent from server to client to synchronise the server config.
  * Carries the full config as a JSON string.
  */
-public record SyncServerConfigS2CPacket(String json) implements CustomPacketPayload {
+public record SyncServerConfigS2CPacket(String json) implements ModPacket {
 
     public static final Type<SyncServerConfigS2CPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "sync_server_config"));
+            new Type<>(new ResourceLocation(Constants.MOD_ID, "sync_server_config"), SyncServerConfigS2CPacket::decode);
 
-    public static final StreamCodec<FriendlyByteBuf, SyncServerConfigS2CPacket> STREAM_CODEC = StreamCodec.of(
-            SyncServerConfigS2CPacket::encode,
-            SyncServerConfigS2CPacket::decode
-    );
-
-    private static void encode(FriendlyByteBuf buf, SyncServerConfigS2CPacket p) {
-        buf.writeUtf(p.json, 32767);
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        buf.writeUtf(json, 32767);
     }
 
     private static SyncServerConfigS2CPacket decode(FriendlyByteBuf buf) {
@@ -29,7 +23,7 @@ public record SyncServerConfigS2CPacket(String json) implements CustomPacketPayl
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<SyncServerConfigS2CPacket> type() {
         return TYPE;
     }
 }

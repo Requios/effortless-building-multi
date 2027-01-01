@@ -1,20 +1,25 @@
 package nl.requios.effortlessbuilding.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.Constants;
 
 /** Empty C2S packet sent after selecting a non-disabled build mode. */
-public record BuildModeHintC2SPacket() implements CustomPacketPayload {
+public record BuildModeHintC2SPacket() implements ModPacket {
     public static final Type<BuildModeHintC2SPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "build_mode_hint"));
-    public static final StreamCodec<FriendlyByteBuf, BuildModeHintC2SPacket> STREAM_CODEC = StreamCodec.of(
-            (buf, packet) -> {}, buf -> new BuildModeHintC2SPacket());
+            new Type<>(new ResourceLocation(Constants.MOD_ID, "build_mode_hint"), BuildModeHintC2SPacket::decode);
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public void write(FriendlyByteBuf buf) {
+        // nothing to write
+    }
+
+    private static BuildModeHintC2SPacket decode(FriendlyByteBuf buf) {
+        return new BuildModeHintC2SPacket();
+    }
+
+    @Override
+    public Type<BuildModeHintC2SPacket> type() {
         return TYPE;
     }
 }

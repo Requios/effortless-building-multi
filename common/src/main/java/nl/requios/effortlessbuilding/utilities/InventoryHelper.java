@@ -26,7 +26,7 @@ public class InventoryHelper {
      * with plain copies, so they are never counted or consumed in bulk.
      */
     private static boolean isBuildingMaterial(ItemStack stack, Item item) {
-        return stack.is(item) && stack.getComponentsPatch().isEmpty();
+        return stack.is(item) && !stack.hasTag();
     }
 
     /**
@@ -93,7 +93,7 @@ public class InventoryHelper {
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (stack.is(item) && !stack.getComponentsPatch().isEmpty() && stack.getCount() >= count) {
+            if (stack.is(item) && stack.hasTag() && stack.getCount() >= count) {
                 return stack.split(count);
             }
         }
@@ -180,7 +180,7 @@ public class InventoryHelper {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) return;
         ItemStack tool = findCorrectTool(player, state);
         if (!tool.isEmpty() && tool.isDamageableItem()) {
-            tool.hurtAndBreak(amount, serverPlayer.serverLevel(), serverPlayer, item -> {});
+            tool.hurtAndBreak(amount, serverPlayer, wearer -> {});
         }
     }
 

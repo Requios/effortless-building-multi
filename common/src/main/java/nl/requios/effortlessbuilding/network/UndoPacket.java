@@ -1,26 +1,28 @@
 package nl.requios.effortlessbuilding.network;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import nl.requios.effortlessbuilding.Constants;
 
 /**
  * Empty C2S packet requesting the server to undo the player's last operation.
  */
-public record UndoPacket() implements CustomPacketPayload {
+public record UndoPacket() implements ModPacket {
 
     public static final Type<UndoPacket> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "undo"));
-
-    public static final StreamCodec<FriendlyByteBuf, UndoPacket> STREAM_CODEC = StreamCodec.of(
-            (buf, p) -> { /* nothing to write */ },
-            buf -> new UndoPacket()
-    );
+            new Type<>(new ResourceLocation(Constants.MOD_ID, "undo"), UndoPacket::decode);
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public void write(FriendlyByteBuf buf) {
+        // nothing to write
+    }
+
+    private static UndoPacket decode(FriendlyByteBuf buf) {
+        return new UndoPacket();
+    }
+
+    @Override
+    public Type<UndoPacket> type() {
         return TYPE;
     }
 }

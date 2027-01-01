@@ -38,7 +38,6 @@ public final class BlockUtilities {
         BlockItem.updateCustomBlockEntityTag(level, player, pos, stack);
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity != null) {
-            blockEntity.applyComponentsFromItemStack(stack);
             blockEntity.setChanged();
         }
         placedState.getBlock().setPlacedBy(level, pos, placedState, player, stack);

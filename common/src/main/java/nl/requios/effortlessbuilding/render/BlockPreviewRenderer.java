@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -45,10 +46,10 @@ public class BlockPreviewRenderer {
 
 
     private static final ResourceLocation CHECKERBOARD_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "textures/special/checkerboard.png");
+            new ResourceLocation("effortlessbuilding", "textures/special/checkerboard.png");
 
     private static final ResourceLocation OUTLINE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("effortlessbuilding", "textures/special/blank.png");
+            new ResourceLocation("effortlessbuilding", "textures/special/blank.png");
 
     // Normal pointing at the game's main light (same in every dimension), so the entity shader keeps colors at full brightness.
     private static final float FULLY_LIT_NX = 0.1617f, FULLY_LIT_NY = 0.8085f, FULLY_LIT_NZ = -0.5659f;
@@ -256,10 +257,10 @@ public class BlockPreviewRenderer {
                                  float x2, float y2, float z2,
                                  float x3, float y3, float z3,
                                  float nx, float ny, float nz, int r, int g, int b, int a) {
-        consumer.addVertex(pose, x0, y0, z0).setColor(r,g,b,a).setUv(0,0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x1, y1, z1).setColor(r,g,b,a).setUv(0,1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x2, y2, z2).setColor(r,g,b,a).setUv(1,1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        consumer.addVertex(pose, x3, y3, z3).setColor(r,g,b,a).setUv(1,0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
+        consumer.vertex(pose.pose(), x0, y0, z0).color(r,g,b,a).uv(0,0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        consumer.vertex(pose.pose(), x1, y1, z1).color(r,g,b,a).uv(0,1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        consumer.vertex(pose.pose(), x2, y2, z2).color(r,g,b,a).uv(1,1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        consumer.vertex(pose.pose(), x3, y3, z3).color(r,g,b,a).uv(1,0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
     }
 
     /**
@@ -387,7 +388,15 @@ public class BlockPreviewRenderer {
     }
 
     /**
-     * Routes all render type requests to {@link RenderType#translucent()} and
+     * Ordinary blocks are drawn without transparency, so those move to the translucent type. Chests, shulker
+     * boxes and the like have a texture sheet of their own, and would show random textures there.
+     */
+    private static RenderType previewRenderType(RenderType renderType) {
+        return renderType == Sheets.cutoutBlockSheet() ? RenderType.translucent() : renderType;
+    }
+
+    /**
+     * Routes ordinary blocks to {@link RenderType#translucent()} and
      * overrides the alpha channel on every vertex so the block preview appears
      * semi-transparent. All other vertex data (position, UV, lightmap, normal)
      * is forwarded unchanged.
@@ -405,8 +414,7 @@ public class BlockPreviewRenderer {
         public VertexConsumer getBuffer(RenderType renderType) {
             // Keep the original render type so entity-rendered blocks (beds, chests, banners)
             // retain their correct textures. Only override alpha on the vertex consumer.
-            var renderTypeToUse = renderType.toString().contains("entity_cutout") ? RenderType.translucent() : renderType;
-            return new AlphaVertexConsumer(delegate.getBuffer(renderTypeToUse), alpha);
+            return new AlphaVertexConsumer(delegate.getBuffer(previewRenderType(renderType)), alpha);
         }
     }
 
@@ -420,39 +428,54 @@ public class BlockPreviewRenderer {
         }
 
         @Override
-        public VertexConsumer addVertex(float x, float y, float z) {
-            delegate.addVertex(x, y, z);
+        public VertexConsumer vertex(double x, double y, double z) {
+            delegate.vertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int r, int g, int b, int a) {
-            delegate.setColor(r, g, b, alpha);
+        public VertexConsumer color(int r, int g, int b, int a) {
+            delegate.color(r, g, b, alpha);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float u, float v) {
-            delegate.setUv(u, v);
+        public VertexConsumer uv(float u, float v) {
+            delegate.uv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int u, int v) {
-            delegate.setUv1(u, v);
+        public VertexConsumer overlayCoords(int u, int v) {
+            delegate.overlayCoords(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int u, int v) {
-            delegate.setUv2(u, v);
+        public VertexConsumer uv2(int u, int v) {
+            delegate.uv2(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float nx, float ny, float nz) {
-            delegate.setNormal(nx, ny, nz);
+        public VertexConsumer normal(float nx, float ny, float nz) {
+            delegate.normal(nx, ny, nz);
             return this;
+        }
+
+        @Override
+        public void endVertex() {
+            delegate.endVertex();
+        }
+
+        @Override
+        public void defaultColor(int r, int g, int b, int a) {
+            delegate.defaultColor(r, g, b, alpha);
+        }
+
+        @Override
+        public void unsetDefaultColor() {
+            delegate.unsetDefaultColor();
         }
     }
 
@@ -480,8 +503,7 @@ public class BlockPreviewRenderer {
 
         @Override
         public VertexConsumer getBuffer(RenderType renderType) {
-            var renderTypeToUse = renderType.toString().contains("entity_cutout") ? RenderType.translucent() : renderType;
-            return new TintedVertexConsumer(delegate.getBuffer(renderTypeToUse), r, g, b, a);
+            return new TintedVertexConsumer(delegate.getBuffer(previewRenderType(renderType)), r, g, b, a);
         }
     }
 
@@ -494,11 +516,14 @@ public class BlockPreviewRenderer {
             this.r = r; this.g = g; this.b = b; this.a = a;
         }
 
-        @Override public VertexConsumer addVertex(float x, float y, float z) { delegate.addVertex(x, y, z); return this; }
-        @Override public VertexConsumer setColor(int cr, int cg, int cb, int ca) { delegate.setColor(r, g, b, a); return this; }
-        @Override public VertexConsumer setUv(float u, float v) { delegate.setUv(u, v); return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { delegate.setUv1(u, v); return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { delegate.setUv2(u, v); return this; }
-        @Override public VertexConsumer setNormal(float nx, float ny, float nz) { delegate.setNormal(nx, ny, nz); return this; }
+        @Override public VertexConsumer vertex(double x, double y, double z) { delegate.vertex(x, y, z); return this; }
+        @Override public VertexConsumer color(int cr, int cg, int cb, int ca) { delegate.color(r, g, b, a); return this; }
+        @Override public VertexConsumer uv(float u, float v) { delegate.uv(u, v); return this; }
+        @Override public VertexConsumer overlayCoords(int u, int v) { delegate.overlayCoords(u, v); return this; }
+        @Override public VertexConsumer uv2(int u, int v) { delegate.uv2(u, v); return this; }
+        @Override public VertexConsumer normal(float nx, float ny, float nz) { delegate.normal(nx, ny, nz); return this; }
+        @Override public void endVertex() { delegate.endVertex(); }
+        @Override public void defaultColor(int cr, int cg, int cb, int ca) { delegate.defaultColor(r, g, b, a); }
+        @Override public void unsetDefaultColor() { delegate.unsetDefaultColor(); }
     }
 }

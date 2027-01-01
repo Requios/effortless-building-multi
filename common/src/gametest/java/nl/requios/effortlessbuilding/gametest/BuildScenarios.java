@@ -3,18 +3,17 @@ package nl.requios.effortlessbuilding.gametest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -841,8 +840,8 @@ public final class BuildScenarios {
 
     private static ItemStack filledShulker() {
         ItemStack shulker = new ItemStack(Items.SHULKER_BOX);
-        shulker.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(
-                NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.DIAMOND, 7))));
+        ContainerHelper.saveAllItems(shulker.getOrCreateTagElement(BlockItem.BLOCK_ENTITY_TAG),
+                NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.DIAMOND, 7)));
         return shulker;
     }
 
@@ -890,8 +889,10 @@ public final class BuildScenarios {
         int actual = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (stack.is(Items.SHULKER_BOX) && stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-                    .nonEmptyItems().iterator().hasNext()) actual += stack.getCount();
+            if (!stack.is(Items.SHULKER_BOX) || BlockItem.getBlockEntityData(stack) == null) continue;
+            NonNullList<ItemStack> contents = NonNullList.withSize(27, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(BlockItem.getBlockEntityData(stack), contents);
+            if (contents.get(0).is(Items.DIAMOND) && contents.get(0).getCount() == 7) actual += stack.getCount();
         }
         expect(actual == count, "Expected " + count + " filled shulker boxes, found " + actual);
     }

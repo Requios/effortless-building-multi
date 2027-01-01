@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import nl.requios.effortlessbuilding.config.ClientConfig;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
+import nl.requios.effortlessbuilding.network.ModPacket;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.SyncModifiersS2CPacket;
 import nl.requios.effortlessbuilding.network.SyncServerConfigS2CPacket;
@@ -31,6 +32,8 @@ import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 import nl.requios.effortlessbuilding.item.RandomizerTooltipData;
 import nl.requios.effortlessbuilding.menu.ModMenus;
 
+import java.util.function.Consumer;
+
 public class EffortlessBuildingClient implements ClientModInitializer {
 
     private static boolean prevRightDown = false;
@@ -46,16 +49,13 @@ public class EffortlessBuildingClient implements ClientModInitializer {
         KeyBindings.ALL.forEach(KeyBindingHelper::registerKeyBinding);
 
         // Register client-side handler for S2C modifier sync packet
-        ClientPlayNetworking.registerGlobalReceiver(SyncModifiersS2CPacket.TYPE, (payload, context) ->
-                context.client().execute(() -> PacketHandler.handleSyncModifiers(payload)));
+        receive(SyncModifiersS2CPacket.TYPE, PacketHandler::handleSyncModifiers);
 
         // Register client-side handler for S2C server config sync packet
-        ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigS2CPacket.TYPE, (payload, context) ->
-                context.client().execute(() -> PacketHandler.handleSyncServerConfig(payload)));
+        receive(SyncServerConfigS2CPacket.TYPE, PacketHandler::handleSyncServerConfig);
 
         // Register client-side handler for AE2 count sync
-        ClientPlayNetworking.registerGlobalReceiver(SyncAE2CountS2CPacket.TYPE, (payload, context) ->
-                context.client().execute(() -> PacketHandler.handleSyncAE2Count(payload)));
+        receive(SyncAE2CountS2CPacket.TYPE, PacketHandler::handleSyncAE2Count);
 
 
         HudRenderCallback.EVENT.register((graphics, tickCounter) ->
@@ -138,6 +138,14 @@ public class EffortlessBuildingClient implements ClientModInitializer {
                 prevRightDown = false;
                 prevLeftDown = false;
             }
+        });
+    }
+
+    /** Reads the packet on the network thread, and handles it on the client thread. */
+    private static <T extends ModPacket> void receive(ModPacket.Type<T> type, Consumer<T> handler) {
+        ClientPlayNetworking.registerGlobalReceiver(type.id(), (client, listener, buf, sender) -> {
+            T packet = type.decoder().apply(buf);
+            client.execute(() -> handler.accept(packet));
         });
     }
 }

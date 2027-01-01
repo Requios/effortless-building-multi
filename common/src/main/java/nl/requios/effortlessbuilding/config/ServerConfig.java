@@ -1,5 +1,6 @@
 package nl.requios.effortlessbuilding.config;
 
+import net.minecraft.util.Mth;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -72,7 +73,7 @@ public class ServerConfig {
     }
 
     public int getReach(Player player) {
-        if (!isAllowed(player)) return (int) Math.ceil(player.blockInteractionRange());
+        if (!isAllowed(player)) return 5; // vanilla survival reach of 4.5, rounded up
         return player.isCreative() ? creativeReach : survivalReach;
     }
 
@@ -99,21 +100,21 @@ public class ServerConfig {
     // --- Mutators (with clamping) ---
 
     public void clampAll() {
-        survivalReach = Math.clamp(survivalReach, 1, 1000);
-        survivalMaxBlocksPlaced = Math.clamp(survivalMaxBlocksPlaced, 1, 100000);
-        survivalMaxBlocksPerAxis = Math.clamp(survivalMaxBlocksPerAxis, 1, 1000);
-        survivalMaxMirrorSize = Math.clamp(survivalMaxMirrorSize, 1, 1000);
-        survivalMaxArrayCount = Math.clamp(survivalMaxArrayCount, 1, 1000);
-        survivalMaxArrayOffset = Math.clamp(survivalMaxArrayOffset, 1, 1000);
+        survivalReach = Mth.clamp(survivalReach, 1, 1000);
+        survivalMaxBlocksPlaced = Mth.clamp(survivalMaxBlocksPlaced, 1, 100000);
+        survivalMaxBlocksPerAxis = Mth.clamp(survivalMaxBlocksPerAxis, 1, 1000);
+        survivalMaxMirrorSize = Mth.clamp(survivalMaxMirrorSize, 1, 1000);
+        survivalMaxArrayCount = Mth.clamp(survivalMaxArrayCount, 1, 1000);
+        survivalMaxArrayOffset = Mth.clamp(survivalMaxArrayOffset, 1, 1000);
 
-        survivalDurabilityPerBlock = Math.clamp(survivalDurabilityPerBlock, 0, 10);
+        survivalDurabilityPerBlock = Mth.clamp(survivalDurabilityPerBlock, 0, 10);
 
-        creativeReach = Math.clamp(creativeReach, 1, 1000);
-        creativeMaxBlocksPlaced = Math.clamp(creativeMaxBlocksPlaced, 1, 100000);
-        creativeMaxBlocksPerAxis = Math.clamp(creativeMaxBlocksPerAxis, 1, 1000);
-        creativeMaxMirrorSize = Math.clamp(creativeMaxMirrorSize, 1, 1000);
-        creativeMaxArrayCount = Math.clamp(creativeMaxArrayCount, 1, 1000);
-        creativeMaxArrayOffset = Math.clamp(creativeMaxArrayOffset, 1, 1000);
+        creativeReach = Mth.clamp(creativeReach, 1, 1000);
+        creativeMaxBlocksPlaced = Mth.clamp(creativeMaxBlocksPlaced, 1, 100000);
+        creativeMaxBlocksPerAxis = Mth.clamp(creativeMaxBlocksPerAxis, 1, 1000);
+        creativeMaxMirrorSize = Mth.clamp(creativeMaxMirrorSize, 1, 1000);
+        creativeMaxArrayCount = Mth.clamp(creativeMaxArrayCount, 1, 1000);
+        creativeMaxArrayOffset = Mth.clamp(creativeMaxArrayOffset, 1, 1000);
     }
 
     public void copyFrom(ServerConfig other) {

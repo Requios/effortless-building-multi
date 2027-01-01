@@ -245,7 +245,7 @@ public class BuildPipelineClient {
         if (action == BuildPipeline.BuildState.PLACING) {
             // Show warnings for rejected entries during placement
             if (!blocks.rejectedEntries().isEmpty()) {
-                BlockStatus firstRejection = blocks.rejectedEntries().getFirst().getValue().getStatus();
+                BlockStatus firstRejection = blocks.rejectedEntries().get(0).getValue().getStatus();
                 if (firstRejection == BlockStatus.WORLD_BORDER) {
                     player.displayClientMessage(
                             Component.translatable("effortlessbuilding.message.world_border"), true);
@@ -277,7 +277,7 @@ public class BuildPipelineClient {
         } else {
             // Show warnings for specific rejection reasons
             if (!blocks.rejectedEntries().isEmpty()) {
-                BlockStatus firstRejection = blocks.rejectedEntries().getFirst().getValue().getStatus();
+                BlockStatus firstRejection = blocks.rejectedEntries().get(0).getValue().getStatus();
                 if (firstRejection == BlockStatus.WORLD_BORDER) {
                     player.displayClientMessage(
                             Component.translatable("effortlessbuilding.message.world_border"), true);

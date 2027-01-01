@@ -15,7 +15,7 @@ import java.awt.Color;
 
 public class AllIcons {
 
-    public static final ResourceLocation ICON_ATLAS = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/icons.png");
+    public static final ResourceLocation ICON_ATLAS = new ResourceLocation(Constants.MOD_ID, "textures/gui/icons.png");
     public static final int ICON_ATLAS_SIZE = 256;
     private static int x = 0, y = -1;
     private int iconX;
@@ -136,9 +136,10 @@ public class AllIcons {
     }
 
     private void vertex(VertexConsumer builder, Matrix4f matrix, Vec3 vec, Color rgb, float u, float v, int light) {
-        builder.addVertex(matrix, (float) vec.x, (float) vec.y, (float) vec.z)
-            .setColor(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), 255)
-            .setUv(u, v)
-            .setLight(light);
+        builder.vertex(matrix, (float) vec.x, (float) vec.y, (float) vec.z)
+            .color(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), 255)
+            .uv(u, v)
+            .uv2(light)
+            .endVertex();
     }
 }
