@@ -57,6 +57,9 @@ public class ClientTest {
     private static final int[] Z = {0x5A, 0x2C}, Y = {0x59, 0x15}, CTRL = {0x11, 0x1D}, ESCAPE = {0x1B, 0x01},
             KEYPAD_ENTER = {0x0D, 0x11C}, KEYPAD_PLUS = {0x6B, 0x4E}, UP = {0x26, 0x148};
 
+    /** Name of a world made with version 3 that has a chest with its items, to test those instead. Forge only. */
+    private static final String LEGACY_WORLD = System.getProperty("effortlessbuilding.legacyworld");
+
     private Minecraft mc;
     private volatile int clientTicks;
     private boolean started;
@@ -76,6 +79,10 @@ public class ClientTest {
 
     private void run() {
         try {
+            if (LEGACY_WORLD != null) {
+                legacyItems();
+                return;
+            }
             createWorld();
             buildAndUndo();
             breaking();
@@ -84,14 +91,16 @@ public class ClientTest {
             modifiers();
             previews();
             survival();
+            mining();
             randomizer();
             screens();
         } catch (Throwable t) {
             failures++;
             LOG.error("Client test crashed", t);
+        } finally {
+            LOG.info(failures == 0 ? "CLIENT TEST PASSED" : "CLIENT TEST FAILED, {} problems", failures);
+            mc.execute(mc::stop);
         }
-        LOG.info(failures == 0 ? "CLIENT TEST PASSED" : "CLIENT TEST FAILED, {} problems", failures);
-        mc.execute(mc::stop);
     }
 
     private void createWorld() {
@@ -270,6 +279,82 @@ public class ClientTest {
         command("fill -4 -60 3 4 -58 3 minecraft:air");
         command("gamemode creative @a");
         ticks(5);
+    }
+
+    /** Blocks the mod does not break, such as those not placed by the player, can still be mined as usual. */
+    private void mining() {
+        command("gamemode survival @a");
+        // Away from the earlier builds: the mod remembers where the player placed blocks, and breaks those itself.
+        command("tp @a 60.5 -60 0.5 0 0");
+        ticks(20);
+        for (boolean allowBreaking : new boolean[]{true, false}) {
+            server(s -> ServerConfig.INSTANCE.survivalAllowBreaking = allowBreaking);
+            for (String held : new String[]{"stone 5", "air", "diamond_shovel"}) {
+                hold(held);
+                mode(BuildModeEnum.WALL);
+                command("setblock 60 -60 3 minecraft:dirt");
+                look(0, 30);
+                post(0x201, 1, lastMouse);
+                ticks(30);
+                post(0x202, 0, lastMouse);
+                ticks(6);
+                expect(server(s -> s.overworld().getBlockState(new BlockPos(60, -60, 3)).isAir()), "Mining works with " + held + ", allow breaking " + allowBreaking);
+            }
+        }
+        server(s -> ServerConfig.INSTANCE.survivalAllowBreaking = true);
+        command("kill @e[type=item]");
+        command("gamemode creative @a");
+        home();
+        ticks(20);
+    }
+
+    /** Takes the blocks out of bags that version 3 saved. */
+    private void legacyItems() {
+        mc.execute(() -> mc.createWorldOpenFlows().loadLevel(mc.screen, LEGACY_WORLD));
+        for (int i = 0; i < 600 && !client(() -> mc.player != null && mc.screen == null); i++) ticks(2);
+        expect(client(() -> mc.player != null && mc.screen == null), "The world of version 3 opens without questions");
+        command("gamemode survival @a");
+        command("clear @a");
+        command("tp @a 0.5 -60 0.5 0 -30");
+        ticks(20);
+        rightClick();
+        int[] sizes = {5, 9, 27};
+        for (int i = 0; i < sizes.length; i++) {
+            int size = sizes[i];
+            command("item replace entity @a weapon.mainhand from block 0 -60 5 container." + i);
+            ticks(5);
+            rightClick();
+            ticks(5);
+            int shown = client(() -> mc.player.containerMenu.slots.subList(0, Math.min(size, mc.player.containerMenu.slots.size())).stream().mapToInt(s -> s.getItem().getCount()).sum());
+            expect(client(() -> mc.screen != null && mc.player.containerMenu.slots.size() == size + 36) && shown > 0, "Bag with " + size + " slots opens with " + shown + " items");
+            screenshot("legacy_bag_" + size);
+            for (int slot = 0; slot < size; slot++) {
+                int from = slot;
+                client(() -> { mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, from, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player); return null; });
+            }
+            ticks(8);
+            int taken = server(s -> player(s).getInventory().items.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()) - 1;
+            expect(taken == shown, "All " + shown + " items are taken out, got " + taken);
+            expect(client(() -> mc.player.getInventory().items.stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum()) - 1 == shown, "The client shows the same");
+            key(ESCAPE);
+            rightClick();
+            ticks(5);
+            expect(client(() -> mc.player.containerMenu.slots.subList(0, size).stream().noneMatch(net.minecraft.world.inventory.Slot::hasItem)), "The bag is empty after opening it again");
+            key(ESCAPE);
+            command("clear @a");
+            ticks(3);
+        }
+        for (int i = 0; i < 9; i++) command("item replace entity @a hotbar." + i + " from block 0 -60 5 container." + i);
+        ticks(5);
+        expect(server(s -> player(s).getInventory().items.subList(0, 9).stream().noneMatch(net.minecraft.world.item.ItemStack::isEmpty)), "All nine items still exist");
+        client(() -> { mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)); return null; });
+        int left = (mc.getWindow().getGuiScaledWidth() - 176) / 2, top = (mc.getWindow().getGuiScaledHeight() - 166) / 2;
+        for (int i : new int[]{0, 2, 3, 6}) {
+            moveMouse(left + 16 + i * 18, top + 150);
+            ticks(3);
+            screenshot("legacy_tooltip_" + i);
+        }
+        key(ESCAPE);
     }
 
     private void randomizer() {

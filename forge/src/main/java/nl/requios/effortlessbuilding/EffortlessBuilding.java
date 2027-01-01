@@ -29,6 +29,8 @@ import nl.requios.effortlessbuilding.config.BuildModeHintStorage;
 import nl.requios.effortlessbuilding.platform.ForgeNetworkHelper;
 import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
 import nl.requios.effortlessbuilding.utilities.UndoManager;
+import nl.requios.effortlessbuilding.item.LegacyBagItem;
+import nl.requios.effortlessbuilding.item.LegacyUpgradeItem;
 import nl.requios.effortlessbuilding.item.RandomizerToolItem;
 
 @Mod(Constants.MOD_ID)
@@ -38,6 +40,19 @@ public class EffortlessBuilding {
             DeferredRegister.create(ForgeRegistries.ITEMS, Constants.MOD_ID);
     private static final RegistryObject<Item> RANDOMIZER_TOOL = ITEMS.register(
             "randomizer_tool", () -> new RandomizerToolItem(new Item.Properties().stacksTo(1)));
+    // Items of version 3, so that nobody loses them or the blocks in the bags. Fabric never had a version 3.
+    static {
+        ITEMS.register("randomizer_bag", () -> new LegacyBagItem(5));
+        ITEMS.register("golden_randomizer_bag", () -> new LegacyBagItem(9));
+        ITEMS.register("diamond_randomizer_bag", () -> new LegacyBagItem(27));
+        for (String upgrade : new String[]{"reach_upgrade1", "reach_upgrade2", "reach_upgrade3"}) {
+            ITEMS.register(upgrade, () -> new LegacyUpgradeItem(new Item.Properties().stacksTo(1)));
+        }
+        for (String upgrade : new String[]{"muscles", "elastic_hand", "building_techniques_book"}) {
+            ITEMS.register(upgrade, () -> new LegacyUpgradeItem(new Item.Properties()));
+        }
+    }
+
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, Constants.MOD_ID);
 
