@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.modifier.*;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.UpdateModifiersC2SPacket;
@@ -240,6 +241,8 @@ public class ModifiersScreen extends Screen {
             }
         }
 
+        renderDisabledMessage(graphics, px, py);
+
         // Checkboxes
         widgets.renderCheckboxes(graphics, mouseX, mouseY);
 
@@ -251,6 +254,13 @@ public class ModifiersScreen extends Screen {
         } else if (!filteredModifiers.isEmpty()) {
             graphics.drawString(font, Component.translatable("effortlessbuilding.screen.modifiers.select"), divX + 6, py + 32, 0x888888);
         }
+    }
+
+    /** Explains why modifiers do nothing while the mod is turned off in survival. */
+    private void renderDisabledMessage(GuiGraphics graphics, int px, int py) {
+        if (BuildPipelineClient.isAllowed()) return;
+        graphics.drawWordWrap(font, Component.translatable("effortlessbuilding.message.survival_disabled"),
+                px + SET_OX, py + 180, PANEL_W - SET_OX - 4, 0xFF5555);
     }
 
     // =========================================================================

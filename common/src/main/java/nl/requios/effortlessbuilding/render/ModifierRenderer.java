@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.modifier.IModifier;
 import nl.requios.effortlessbuilding.modifier.MirrorModifier;
 import nl.requios.effortlessbuilding.modifier.ModifierSystem;
@@ -29,7 +30,7 @@ public class ModifierRenderer {
     public static void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
                                double camX, double camY, double camZ) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null || !BuildPipelineClient.isAllowed()) return;
 
         for (IModifier modifier : ModifierSystem.CLIENT.getModifiers()) {
             if (!modifier.isEnabled()) continue;

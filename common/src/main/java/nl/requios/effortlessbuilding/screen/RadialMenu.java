@@ -456,7 +456,20 @@ public class RadialMenu extends Screen {
 		if (!performedActionUsingMouse) performAction(false);
 	}
 
+	/** Options that still make sense while the mod is turned off for this player. */
+	private static boolean isScreenAction(ActionEnum action) {
+		return action == ActionEnum.OPEN_MODIFIER_SETTINGS || action == ActionEnum.OPEN_SERVER_CONFIG
+				|| action == ActionEnum.OPEN_CLIENT_CONFIG;
+	}
+
 	private void performAction(boolean fromMouseClick) {
+
+		if (minecraft.player != null && !BuildPipelineClient.isAllowed()
+				&& (switchTo != null && switchTo != BuildModeEnum.DISABLED || doAction != null && !isScreenAction(doAction))) {
+			minecraft.player.displayClientMessage(Component.translatable("effortlessbuilding.message.survival_disabled"), true);
+			if (fromMouseClick) performedActionUsingMouse = true;
+			return;
+		}
 
 		if (switchTo != null) {
 			playRadialMenuSound();

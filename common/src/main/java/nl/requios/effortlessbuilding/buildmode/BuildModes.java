@@ -16,6 +16,8 @@ public class BuildModes {
     private BuildModeEnum buildMode = BuildModeEnum.DISABLED;
     private BuildModeEnum previousBuildMode = BuildModeEnum.DISABLED;
     private BuildModeEnum beforeDisabledBuildMode = BuildModeEnum.SINGLE;
+    /** The mode to return to once building is allowed again, or null. */
+    private BuildModeEnum suspendedBuildMode = null;
     private Runnable beforeChange = () -> {};
 
 	public void findCoordinates(BlockSet blocks, Player player) {
@@ -54,6 +56,23 @@ public class BuildModes {
             beforeDisabledBuildMode = buildMode;
             setBuildMode(BuildModeEnum.DISABLED);
         }
+    }
+
+    /**
+     * Switches to normal building while the mod is turned off for the player, and back afterwards.
+     *
+     * @return true if a build mode was just turned off
+     */
+    public boolean updateAllowed(boolean allowed) {
+        if (allowed) {
+            if (suspendedBuildMode != null) setBuildMode(suspendedBuildMode);
+            suspendedBuildMode = null;
+            return false;
+        }
+        if (buildMode == BuildModeEnum.DISABLED) return false;
+        suspendedBuildMode = buildMode;
+        setBuildMode(BuildModeEnum.DISABLED);
+        return true;
     }
 
     public void onCancel() {

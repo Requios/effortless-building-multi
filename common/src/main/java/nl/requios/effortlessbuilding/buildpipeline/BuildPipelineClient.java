@@ -91,6 +91,24 @@ public class BuildPipelineClient {
     public static @Nullable BlockHitResult getFirstClickHit() { return firstClickHit; }
 
     // -------------------------------------------------------------------------
+    // Client tick
+    // -------------------------------------------------------------------------
+
+    /** Whether the local player can use build modes, modifiers and undo in the current game mode. */
+    public static boolean isAllowed() {
+        Player player = Minecraft.getInstance().player;
+        return player == null || ServerConfig.INSTANCE.isAllowed(player);
+    }
+
+    /** Call once per client tick, before mouse clicks are handled. */
+    public static void tick(Minecraft mc) {
+        if (mc.player != null && BuildModes.CLIENT.updateAllowed(isAllowed())) {
+            mc.player.displayClientMessage(Component.translatable("effortlessbuilding.message.survival_disabled"), true);
+        }
+        BuildAnchor.tick(mc);
+    }
+
+    // -------------------------------------------------------------------------
     // Interception decision
     // -------------------------------------------------------------------------
 

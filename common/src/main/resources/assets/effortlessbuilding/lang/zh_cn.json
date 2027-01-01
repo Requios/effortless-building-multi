@@ -120,6 +120,7 @@
   "effortlessbuilding.message.only_replace_placed": "你只能替换本次游戏中放置的方块",
   "effortlessbuilding.message.only_replace_placed.see_settings": "你只能替换本次游戏中放置的方块（可在“%s”中更改）",
   "effortlessbuilding.message.breaking_disabled": "在生存模式中，建造模式无法用于破坏方块",
+  "effortlessbuilding.message.survival_disabled": "Effortless Building 在生存模式中已关闭",
   "effortlessbuilding.message.too_hard": "部分方块超过了最大硬度限制",
   "effortlessbuilding.message.protected_tile_entity": "部分方块受到保护（方块实体）",
   "effortlessbuilding.message.world_border": "部分方块超出了世界边界或建造高度",
@@ -160,6 +161,8 @@
   "effortlessbuilding.config.off": "关",
 
   "effortlessbuilding.config.section_survival": "生存模式",
+  "effortlessbuilding.config.allow_in_survival": "允许在生存模式中使用",
+  "effortlessbuilding.config.allow_in_survival.tooltip": "如果关闭，生存模式玩家将无法使用建造模式、修饰器和撤销功能，创造模式玩家不受影响。",
   "effortlessbuilding.config.section_creative": "创造模式",
   "effortlessbuilding.config.reach": "建造距离",
   "effortlessbuilding.config.reach.tooltip": "在建造模式下放置和破坏方块的最远距离。",

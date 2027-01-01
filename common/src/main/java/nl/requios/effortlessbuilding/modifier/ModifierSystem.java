@@ -3,6 +3,7 @@ package nl.requios.effortlessbuilding.modifier;
 import net.minecraft.world.entity.player.Player;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.IBuildSystem;
+import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.utilities.BlockSet;
 
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ public class ModifierSystem implements IBuildSystem {
 
     @Override
     public void processBlocks(BlockSet blocks, Player player, BuildPipeline.BuildState action) {
+        if (!ServerConfig.INSTANCE.isAllowed(player)) return;
         for (IModifier modifier : modifiers) {
             if (modifier.isEnabled() && modifier.matchesDimension(player)) {
                 modifier.processBlocks(blocks, player, action);

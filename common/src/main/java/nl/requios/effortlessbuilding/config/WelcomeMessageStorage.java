@@ -42,6 +42,7 @@ public final class WelcomeMessageStorage {
 
     /** Sends the welcome message once, when enabled for this server and unseen by this player. */
     public static void showIfNeeded(ServerPlayer player) {
+        if (!ServerConfig.INSTANCE.isAllowed(player)) return; // nothing to explain yet
         if (!ServerConfig.INSTANCE.showWelcomeMessage || !shownPlayers.add(player.getUUID())) return;
 
         save(player.server);

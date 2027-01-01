@@ -119,6 +119,7 @@
   "effortlessbuilding.message.only_replace_placed": "Je kunt alleen blokken vervangen die je in deze sessie hebt geplaatst",
   "effortlessbuilding.message.only_replace_placed.see_settings": "Je kunt alleen blokken uit deze sessie vervangen (zie %s)",
   "effortlessbuilding.message.breaking_disabled": "Blokken breken met bouwmodi is uitgeschakeld in de overlevingsmodus",
+  "effortlessbuilding.message.survival_disabled": "Effortless Building is uitgeschakeld in de overlevingsmodus",
   "effortlessbuilding.message.too_hard": "Sommige blokken overschreden de maximale hardheid",
   "effortlessbuilding.message.protected_tile_entity": "Sommige blokken waren beschermd (blokentiteiten)",
   "effortlessbuilding.message.world_border": "Sommige blokken bevinden zich buiten de wereldgrens of bouwdhoogte",
@@ -153,6 +154,8 @@
   "effortlessbuilding.config.off": "UIT",
 
   "effortlessbuilding.config.section_survival": "Overleven",
+  "effortlessbuilding.config.allow_in_survival": "Toestaan in overleven",
+  "effortlessbuilding.config.allow_in_survival.tooltip": "Als dit uit staat, kunnen spelers in de overlevingsmodus geen bouwmodi, modificatoren of ongedaan maken gebruiken. In de creatieve modus kan dat nog wel.",
   "effortlessbuilding.config.section_creative": "Creatief",
   "effortlessbuilding.config.reach": "Bereik",
   "effortlessbuilding.config.reach.tooltip": "Hoe ver je blokken kunt plaatsen en breken met bouwmodi.",

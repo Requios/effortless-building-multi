@@ -119,6 +119,7 @@
   "effortlessbuilding.message.only_replace_placed": "Вы можете заменять только блоки, размещённые в этой сессии",
   "effortlessbuilding.message.only_replace_placed.see_settings": "Можно заменять только блоки этой сессии (см. «%s»)",
   "effortlessbuilding.message.breaking_disabled": "Ломание блоков с помощью режимов строительства отключено в режиме выживания",
+  "effortlessbuilding.message.survival_disabled": "Effortless Building отключён в режиме выживания",
   "effortlessbuilding.message.too_hard": "Некоторые блоки превысили максимальную твёрдость",
   "effortlessbuilding.message.protected_tile_entity": "Некоторые блоки были защищены (блочные сущности)",
   "effortlessbuilding.message.world_border": "Некоторые блоки находятся за пределами границы мира или высоты строительства",
@@ -153,6 +154,8 @@
   "effortlessbuilding.config.off": "ВЫКЛ",
 
   "effortlessbuilding.config.section_survival": "Выживание",
+  "effortlessbuilding.config.allow_in_survival": "Разрешить в выживании",
+  "effortlessbuilding.config.allow_in_survival.tooltip": "Если выключено, игроки в режиме выживания не могут использовать режимы строительства, модификаторы и отмену действий. В творческом режиме всё продолжает работать.",
   "effortlessbuilding.config.section_creative": "Творческий режим",
   "effortlessbuilding.config.reach": "Дальность",
   "effortlessbuilding.config.reach.tooltip": "Как далеко вы можете размещать и ломать блоки с помощью режимов строительства.",

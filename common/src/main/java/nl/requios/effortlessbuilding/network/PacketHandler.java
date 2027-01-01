@@ -24,6 +24,7 @@ import nl.requios.effortlessbuilding.Constants;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.compat.opac.OpenPartiesIntegration;
 
+import nl.requios.effortlessbuilding.buildmode.BuildModeEnum;
 import nl.requios.effortlessbuilding.buildmode.BuildSettings;
 import nl.requios.effortlessbuilding.config.ServerConfig;
 import nl.requios.effortlessbuilding.config.ServerConfigStorage;
@@ -122,9 +123,23 @@ public class PacketHandler {
         if (!player.mayBuild()) return; // adventure and spectator mode
         ServerLevel level = player.serverLevel();
 
+        BuildModeEnum buildMode = packet.buildMode();
+        BuildSettings.ReplaceMode replaceMode = packet.replaceMode();
+        if (!ServerConfig.INSTANCE.isAllowed(player)) {
+            // Only the Randomizer Tool keeps working, for one block at a time.
+            if (!(player.getMainHandItem().getItem() instanceof RandomizerToolItem)) {
+                refuseInSurvival(player);
+                return;
+            }
+            // Some leeway, because the player may have moved since the click.
+            if (!packet.firstPos().closerToCenterThan(player.getEyePosition(), ServerConfig.INSTANCE.getReach(player) + 2)) return;
+            buildMode = BuildModeEnum.DISABLED;
+            replaceMode = BuildSettings.ReplaceMode.ONLY_AIR;
+        }
+
         // Run the full server pipeline: BuildMode → Modifiers → Constraints
         BlockSet blockSet = BuildPipeline.SERVER.runServerPipeline(
-                packet.buildMode(), packet.firstPos(), packet.secondPos(), packet.thirdPos(),
+                buildMode, packet.firstPos(), packet.secondPos(), packet.thirdPos(),
                 player, BuildPipeline.BuildState.PLACING,
                 packet.fill(), packet.cubeFill(), packet.raisedEdge(), packet.circleStart(),
                 packet.orientation(), packet.randomizerSeed(),
@@ -141,8 +156,6 @@ public class PacketHandler {
         ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
         ItemStack offHand = player.getItemInHand(InteractionHand.OFF_HAND);
         boolean creative = player.isCreative();
-
-        BuildSettings.ReplaceMode replaceMode = packet.replaceMode();
 
         Map<BlockPos, UndoManager.BlockChange> undoChanges = new LinkedHashMap<>();
 
@@ -355,6 +368,10 @@ public class PacketHandler {
      */
     public static void handleBreakBuildMode(BreakBuildModePacket packet, ServerPlayer player) {
         if (!player.mayBuild()) return; // adventure and spectator mode
+        if (!ServerConfig.INSTANCE.isAllowed(player)) {
+            refuseInSurvival(player);
+            return;
+        }
         boolean creative = player.isCreative();
 
         // Enforce survivalAllowBreaking (early exit before running pipeline)
@@ -407,10 +424,18 @@ public class PacketHandler {
         }
     }
 
+    private static void refuseInSurvival(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("effortlessbuilding.message.survival_disabled"), true);
+    }
+
     /**
      * Called on the server when an {@link UndoPacket} is received.
      */
     public static void handleUndo(ServerPlayer player) {
+        if (!ServerConfig.INSTANCE.isAllowed(player)) {
+            refuseInSurvival(player);
+            return;
+        }
         int count = UndoManager.undo(player);
         if (count >= 0) {
             player.displayClientMessage(
@@ -425,6 +450,10 @@ public class PacketHandler {
      * Called on the server when a {@link RedoPacket} is received.
      */
     public static void handleRedo(ServerPlayer player) {
+        if (!ServerConfig.INSTANCE.isAllowed(player)) {
+            refuseInSurvival(player);
+            return;
+        }
         int count = UndoManager.redo(player);
         if (count >= 0) {
             player.displayClientMessage(

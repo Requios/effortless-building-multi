@@ -98,8 +98,8 @@ public final class BuildAnchor {
         return blocks;
     }
 
-    /** Handles the anchor keys. Call once per client tick, before mouse clicks are handled. */
-    public static void tick(Minecraft mc) {
+    /** Handles the anchor keys. */
+    static void tick(Minecraft mc) {
         if (pinned != null && (mc.player == null || mc.level == null
                 || mc.level.dimension() != pinned.dimension()
                 || BuildModes.CLIENT.getBuildMode() != pinned.mode())) {

@@ -25,6 +25,7 @@ public class ServerConfigScreen extends Screen {
 
     /** Tooltip keys for survival rows (in order). */
     private static final String[] SURVIVAL_TOOLTIP_KEYS = {
+        "effortlessbuilding.config.allow_in_survival.tooltip",
         "effortlessbuilding.config.reach.tooltip",
         "effortlessbuilding.config.max_blocks_placed.tooltip",
         "effortlessbuilding.config.max_blocks_per_axis.tooltip",
@@ -56,6 +57,7 @@ public class ServerConfigScreen extends Screen {
     private final ServerConfig scratch;
 
     // Survival
+    private boolean survAllowed;
     private EditBox survReachField;
     private EditBox survMaxPlacedField;
     private EditBox survAxisField;
@@ -109,6 +111,7 @@ public class ServerConfigScreen extends Screen {
         scrollOffset = 0;
         widgetOrder.clear();
 
+        survAllowed = scratch.survivalAllowed;
         survAllowBreaking = scratch.survivalAllowBreaking;
         survOnlyPlacedBlocks = scratch.survivalOnlyPlacedBlocks;
         survRequireTools = scratch.survivalRequireTools;
@@ -123,6 +126,13 @@ public class ServerConfigScreen extends Screen {
         y += 24; // title
 
         // -- Survival section header --
+        y += ROW_H;
+
+        var btnAllowed = addRenderableWidget(Button.builder(
+                onOff(survAllowed),
+                btn -> { survAllowed = !survAllowed; btn.setMessage(onOff(survAllowed)); })
+                .bounds(fieldX, 0, fieldW, 18).build());
+        widgetOrder.add(btnAllowed);
         y += ROW_H;
 
         survReachField = addIntField(fieldX, fieldW, scratch.survivalReach); y += ROW_H;
@@ -230,8 +240,8 @@ public class ServerConfigScreen extends Screen {
         // Survival header
         y += ROW_H;
 
-        // 7 int fields + 3 buttons + 1 float field = 11 widgets
-        for (int n = 0; n < 11; n++) { setPos(i++, fieldX, y); y += ROW_H; }
+        // 7 int fields + 4 buttons + 1 float field = 12 widgets
+        for (int n = 0; n < 12; n++) { setPos(i++, fieldX, y); y += ROW_H; }
 
         y += SECTION_GAP;
 
@@ -255,6 +265,7 @@ public class ServerConfigScreen extends Screen {
     }
 
     private void save() {
+        scratch.survivalAllowed = survAllowed;
         scratch.survivalReach = parseOrDefault(survReachField.getValue(), 20);
         scratch.survivalMaxBlocksPlaced = parseOrDefault(survMaxPlacedField.getValue(), 200);
         scratch.survivalMaxBlocksPerAxis = parseOrDefault(survAxisField.getValue(), 12);
@@ -314,6 +325,7 @@ public class ServerConfigScreen extends Screen {
         // --- Survival ---
         graphics.drawString(font, Component.translatable("effortlessbuilding.config.section_survival"), labelX, y + 5, 0x55FF55);
         y += ROW_H;
+        drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.allow_in_survival"); y += ROW_H;
         drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.reach"); y += ROW_H;
         drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.max_blocks_placed"); y += ROW_H;
         drawLabel(graphics, labelX + 8, y, "effortlessbuilding.config.max_blocks_per_axis"); y += ROW_H;

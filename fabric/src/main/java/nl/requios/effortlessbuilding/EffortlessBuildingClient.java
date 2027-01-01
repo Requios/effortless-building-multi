@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.InteractionResult;
 import nl.requios.effortlessbuilding.config.ClientConfig;
-import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.network.PacketHandler;
@@ -99,7 +98,7 @@ public class EffortlessBuildingClient implements ClientModInitializer {
                 }
             }
 
-            BuildAnchor.tick(client);
+            BuildPipelineClient.tick(client);
 
             if (client.screen == null) {
                 if (KeyBindings.isKeyDown(KeyBindings.openRadialMenu)) {

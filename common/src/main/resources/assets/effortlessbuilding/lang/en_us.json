@@ -120,6 +120,7 @@
   "effortlessbuilding.message.only_replace_placed": "You can only replace blocks that you placed this session",
   "effortlessbuilding.message.only_replace_placed.see_settings": "You can only replace blocks placed this session (see %s)",
   "effortlessbuilding.message.breaking_disabled": "Breaking blocks with build modes is disabled in survival",
+  "effortlessbuilding.message.survival_disabled": "Effortless Building is turned off in survival",
   "effortlessbuilding.message.too_hard": "Some blocks exceeded the maximum hardness",
   "effortlessbuilding.message.protected_tile_entity": "Some blocks were protected (tile entities)",
   "effortlessbuilding.message.world_border": "Some blocks are outside the world border or build height",
@@ -160,6 +161,8 @@
   "effortlessbuilding.config.off": "OFF",
 
   "effortlessbuilding.config.section_survival": "Survival",
+  "effortlessbuilding.config.allow_in_survival": "Allow in Survival",
+  "effortlessbuilding.config.allow_in_survival.tooltip": "If off, survival players can't use build modes, modifiers or undo. Creative players still can.",
   "effortlessbuilding.config.section_creative": "Creative",
   "effortlessbuilding.config.reach": "Reach",
   "effortlessbuilding.config.reach.tooltip": "How far away you can place and break blocks with build modes.",

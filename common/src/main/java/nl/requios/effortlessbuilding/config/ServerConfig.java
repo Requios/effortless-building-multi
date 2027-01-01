@@ -35,6 +35,8 @@ public class ServerConfig {
     public static final ServerConfig INSTANCE = new ServerConfig();
 
     // --- Survival settings ---
+    /** If off, the mod does nothing for survival players, except that the Randomizer Tool places single blocks. */
+    public boolean survivalAllowed = true;
     public int survivalReach = 32;
     public int survivalMaxBlocksPlaced = 2000;
     public int survivalMaxBlocksPerAxis = 64;
@@ -64,7 +66,13 @@ public class ServerConfig {
 
     // --- Player-aware convenience accessors ---
 
+    /** Whether the player can use build modes, modifiers and undo in the current game mode. */
+    public boolean isAllowed(Player player) {
+        return survivalAllowed || player.isCreative();
+    }
+
     public int getReach(Player player) {
+        if (!isAllowed(player)) return (int) Math.ceil(player.blockInteractionRange());
         return player.isCreative() ? creativeReach : survivalReach;
     }
 
@@ -109,6 +117,7 @@ public class ServerConfig {
     }
 
     public void copyFrom(ServerConfig other) {
+        this.survivalAllowed = other.survivalAllowed;
         this.survivalReach = other.survivalReach;
         this.survivalMaxBlocksPlaced = other.survivalMaxBlocksPlaced;
         this.survivalMaxBlocksPerAxis = other.survivalMaxBlocksPerAxis;
@@ -139,6 +148,7 @@ public class ServerConfig {
 
     public String toJson() {
         JsonObject obj = new JsonObject();
+        obj.addProperty("survivalAllowed", survivalAllowed);
         obj.addProperty("survivalReach", survivalReach);
         obj.addProperty("survivalMaxBlocksPlaced", survivalMaxBlocksPlaced);
         obj.addProperty("survivalMaxBlocksPerAxis", survivalMaxBlocksPerAxis);
@@ -166,6 +176,7 @@ public class ServerConfig {
         ServerConfig config = new ServerConfig();
         try {
             JsonObject obj = GSON.fromJson(json, JsonObject.class);
+            if (obj.has("survivalAllowed")) config.survivalAllowed = obj.get("survivalAllowed").getAsBoolean();
             if (obj.has("survivalReach")) config.survivalReach = obj.get("survivalReach").getAsInt();
             if (obj.has("survivalMaxBlocksPlaced")) config.survivalMaxBlocksPlaced = obj.get("survivalMaxBlocksPlaced").getAsInt();
             if (obj.has("survivalMaxBlocksPerAxis")) config.survivalMaxBlocksPerAxis = obj.get("survivalMaxBlocksPerAxis").getAsInt();

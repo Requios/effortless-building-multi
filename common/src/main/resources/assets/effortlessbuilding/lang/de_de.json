@@ -119,6 +119,7 @@
   "effortlessbuilding.message.only_replace_placed": "Du kannst nur Blöcke ersetzen, die du in dieser Sitzung platziert hast",
   "effortlessbuilding.message.only_replace_placed.see_settings": "Nur Blöcke dieser Sitzung sind ersetzbar (siehe %s)",
   "effortlessbuilding.message.breaking_disabled": "Das Abbauen von Blöcken mit Baumodi ist im Überlebensmodus deaktiviert",
+  "effortlessbuilding.message.survival_disabled": "Effortless Building ist im Überlebensmodus deaktiviert",
   "effortlessbuilding.message.too_hard": "Einige Blöcke haben die maximale Härte überschritten",
   "effortlessbuilding.message.protected_tile_entity": "Einige Blöcke wurden geschützt (Blockentitäten)",
   "effortlessbuilding.message.world_border": "Einige Blöcke befinden sich außerhalb der Weltgrenze oder Bauhöhe",
@@ -153,6 +154,8 @@
   "effortlessbuilding.config.off": "AUS",
 
   "effortlessbuilding.config.section_survival": "Überleben",
+  "effortlessbuilding.config.allow_in_survival": "Im Überlebensmodus erlauben",
+  "effortlessbuilding.config.allow_in_survival.tooltip": "Wenn deaktiviert, können Spieler im Überlebensmodus keine Baumodi und Modifikatoren verwenden und nichts rückgängig machen. Im Kreativmodus geht das weiterhin.",
   "effortlessbuilding.config.section_creative": "Kreativ",
   "effortlessbuilding.config.reach": "Reichweite",
   "effortlessbuilding.config.reach.tooltip": "Wie weit du mit Baumodi Blöcke platzieren und abbauen kannst.",

@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 
 /**
  * Client-side build settings for replace mode.
@@ -41,7 +42,8 @@ public class BuildSettings {
     }
 
     /**
-     * Returns the effective replace mode. Falls back to ONLY_AIR if there is no local player.
+     * Returns the effective replace mode. Falls back to ONLY_AIR if there is no local player
+     * or the mod is turned off in survival.
      */
     public ReplaceMode getReplaceMode() {
         if (!canReplace()) return ReplaceMode.ONLY_AIR;
@@ -108,7 +110,7 @@ public class BuildSettings {
 
     private boolean canReplace() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null;
+        return mc.player != null && BuildPipelineClient.isAllowed();
     }
 }
 

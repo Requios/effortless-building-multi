@@ -12,7 +12,6 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import nl.requios.effortlessbuilding.config.ClientConfig;
-import nl.requios.effortlessbuilding.buildpipeline.BuildAnchor;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipeline;
 import nl.requios.effortlessbuilding.buildpipeline.BuildPipelineClient;
 import nl.requios.effortlessbuilding.network.PacketHandler;
@@ -75,7 +74,7 @@ public class NeoForgeClientSetup {
                 }
             }
 
-            BuildAnchor.tick(mc);
+            BuildPipelineClient.tick(mc);
 
             if (mc.screen == null) {
                 if (KeyBindings.isKeyDown(KeyBindings.openRadialMenu)) {

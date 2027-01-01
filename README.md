@@ -86,6 +86,7 @@ Press CTRL+Z to undo and CTRL+Y to redo placing blocks. You can change the keys 
 Playing this mod in survival mode is fully supported. All actions consume the right number of blocks from your inventory. It is fully configurable, so you can find settings that feel balanced for you. 
 
 Here's a small sample of what you can configure:
+* Whether survival players can use the mod at all. If not, it still works in creative
 * How far away you can place blocks
 * The maximum number of blocks placed at once
 * The maximum size of the mirror and array

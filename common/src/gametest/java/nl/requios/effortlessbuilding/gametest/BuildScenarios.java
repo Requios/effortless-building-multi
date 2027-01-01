@@ -42,6 +42,8 @@ import nl.requios.effortlessbuilding.network.BreakBuildModePacket;
 import nl.requios.effortlessbuilding.network.PacketHandler;
 import nl.requios.effortlessbuilding.network.PlaceBuildModePacket;
 import nl.requios.effortlessbuilding.platform.Services;
+import nl.requios.effortlessbuilding.modifier.ArrayModifier;
+import nl.requios.effortlessbuilding.modifier.ModifierServerStorage;
 import nl.requios.effortlessbuilding.utilities.BlockEntry;
 import nl.requios.effortlessbuilding.utilities.BlockSet;
 import nl.requios.effortlessbuilding.utilities.PlacedBlockTracker;
@@ -107,6 +109,8 @@ public final class BuildScenarios {
         tests.put("undo_respects_protection", BuildScenarios::undoRespectsProtection);
         tests.put("claims_are_respected", BuildScenarios::claimsAreRespected);
         tests.put("survival_limits_leave_creative_alone", BuildScenarios::survivalLimitsLeaveCreativeAlone);
+        tests.put("mod_can_be_turned_off_in_survival", BuildScenarios::modCanBeTurnedOffInSurvival);
+        tests.put("randomizer_places_single_blocks_when_turned_off", BuildScenarios::randomizerPlacesSingleBlocksWhenTurnedOff);
         tests.put("worn_out_tool_stops_breaking", BuildScenarios::wornOutToolStopsBreaking);
         tests.put("worn_out_tool_stops_replacing", BuildScenarios::wornOutToolStopsReplacing);
         tests.put("all_blocks_need_their_tool", BuildScenarios::allBlocksNeedTheirTool);
@@ -129,6 +133,7 @@ public final class BuildScenarios {
         } finally {
             ServerConfig.INSTANCE.reset();
             PROTECTED.clear();
+            ModifierServerStorage.setModifiers(player.getUUID(), List.of());
             UndoManager.clearPlayer(player.getUUID());
             PlacedBlockTracker.clearPlayer(player.getUUID());
         }
@@ -296,6 +301,67 @@ public final class BuildScenarios {
         for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.STONE);
         breakBlocks(BuildModeEnum.FLOOR, A, A.offset(4, 0, 4));
         for (BlockPos pos : BlockPos.betweenClosed(A, A.offset(4, 0, 4))) expectBlock(pos, Blocks.AIR);
+    }
+
+    private void modCanBeTurnedOffInSurvival() {
+        expect(!ServerConfig.fromJson("{\"survivalAllowed\": false}").survivalAllowed, "The setting was not loaded");
+        expect(ServerConfig.fromJson("{}").survivalAllowed, "The mod is off in worlds from before the setting");
+        addArray();
+        hold(new ItemStack(Items.STONE, 64));
+        place(BuildModeEnum.SINGLE, A, A, ReplaceMode.ONLY_AIR);
+        expectRow(Blocks.STONE, 5, 2); // the block and its copy
+
+        ServerConfig.INSTANCE.survivalAllowed = false;
+        undo();
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        place(BuildModeEnum.LINE, A.above(), A.above().east(4), ReplaceMode.ONLY_AIR);
+        place(BuildModeEnum.DISABLED, A.above(), A.above(), ReplaceMode.ONLY_AIR);
+        expectRow(Blocks.STONE, 5, 2);
+        expectBlock(A.above(), Blocks.AIR);
+        expectItems(Items.STONE, 62);
+
+        // Creative is not affected, and the modifiers are still there.
+        player.setGameMode(GameType.CREATIVE);
+        place(BuildModeEnum.SINGLE, A.above(), A.above(), ReplaceMode.ONLY_AIR);
+        expectBlock(A.above(), Blocks.STONE);
+        expectBlock(A.above().east(), Blocks.STONE);
+        breakBlocks(BuildModeEnum.SINGLE, A, A);
+        expectRow(Blocks.STONE, 5, 0);
+    }
+
+    private void randomizerPlacesSingleBlocksWhenTurnedOff() {
+        addArray();
+        ServerConfig.INSTANCE.survivalAllowed = false;
+        Item tool = BuiltInRegistries.ITEM.stream().filter(RandomizerToolItem.class::isInstance).findFirst().orElseThrow();
+        ItemStack stack = new ItemStack(tool);
+        RandomizerToolData.setConfiguration(stack, List.of(Items.STONE), List.of(1));
+        hold(stack);
+        player.getInventory().add(new ItemStack(Items.STONE, 64));
+
+        place(BuildModeEnum.DISABLED, A, A, ReplaceMode.ONLY_AIR);
+        expectRow(Blocks.STONE, 5, 1);
+        // A client that asks for more than it may still gets one block, and never replaces anything.
+        place(BuildModeEnum.LINE, A.above(), A.above().east(4), ReplaceMode.ONLY_AIR);
+        expectBlock(A.above(), Blocks.STONE);
+        expectBlock(A.above().east(), Blocks.AIR);
+        helper.setBlock(A.east(), Blocks.DIRT);
+        place(BuildModeEnum.DISABLED, A.east(), A.east(), ReplaceMode.BLOCKS_AND_AIR);
+        expectBlock(A.east(), Blocks.DIRT);
+        // Out of reach.
+        Vec3 near = player.position();
+        player.setPos(near.x, near.y + 20, near.z);
+        place(BuildModeEnum.DISABLED, A.east(2), A.east(2), ReplaceMode.ONLY_AIR);
+        expectBlock(A.east(2), Blocks.AIR);
+        player.setPos(near.x, near.y, near.z);
+        expectItems(Items.STONE, 62);
+    }
+
+    /** Copies everything one block to the east. */
+    private void addArray() {
+        ArrayModifier array = new ArrayModifier();
+        array.setEnabled(true);
+        array.setDimension(helper.getLevel().dimension().location().toString());
+        ModifierServerStorage.setModifiers(player.getUUID(), List.of(array));
     }
 
     private void wornOutToolStopsBreaking() {

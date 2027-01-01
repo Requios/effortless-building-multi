@@ -119,6 +119,7 @@
   "effortlessbuilding.message.only_replace_placed": "Solo puedes reemplazar bloques que colocaste en esta sesión",
   "effortlessbuilding.message.only_replace_placed.see_settings": "Solo puedes reemplazar bloques de esta sesión (ver %s)",
   "effortlessbuilding.message.breaking_disabled": "Romper bloques con modos de construcción está desactivado en supervivencia",
+  "effortlessbuilding.message.survival_disabled": "Effortless Building está desactivado en supervivencia",
   "effortlessbuilding.message.too_hard": "Algunos bloques superaron la dureza máxima",
   "effortlessbuilding.message.protected_tile_entity": "Algunos bloques estaban protegidos (entidades de bloque)",
   "effortlessbuilding.message.world_border": "Algunos bloques están fuera del borde del mundo o de la altura de construcción",
@@ -153,6 +154,8 @@
   "effortlessbuilding.config.off": "NO",
 
   "effortlessbuilding.config.section_survival": "Supervivencia",
+  "effortlessbuilding.config.allow_in_survival": "Permitir en supervivencia",
+  "effortlessbuilding.config.allow_in_survival.tooltip": "Si está desactivado, los jugadores en supervivencia no pueden usar modos de construcción ni modificadores, ni deshacer. En creativo sí se puede.",
   "effortlessbuilding.config.section_creative": "Creativo",
   "effortlessbuilding.config.reach": "Alcance",
   "effortlessbuilding.config.reach.tooltip": "Qué tan lejos puedes colocar y romper bloques con los modos de construcción.",
