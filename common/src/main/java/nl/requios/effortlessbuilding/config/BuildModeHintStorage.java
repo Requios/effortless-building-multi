@@ -38,6 +38,7 @@ public final class BuildModeHintStorage {
     }
 
     public static void showIfNeeded(ServerPlayer player) {
+        if (!ServerConfig.INSTANCE.isAllowed(player)) return; // wait until the player can use build modes
         if (!ServerConfig.INSTANCE.showBuildModeHint || !shownPlayers.add(player.getUUID())) return;
         save(player.server);
         player.sendSystemMessage(Component.translatable(
