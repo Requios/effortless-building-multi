@@ -123,14 +123,15 @@ public class ItemUsageTracker {
             fromNetwork.put(heldItem, networkCount);
         } else if (hasLinkedTerminal && isClient) {
             // Client-side: getLinkedGrid() doesn't work (needs ServerLevel).
-            // Check if we have a server-synced cached count.
+            // Use the last count the server sent, and keep asking for a new one while previewing.
+            if (AE2Integration.shouldQueryCount(heldItem)) {
+                PacketHandler.sendToServer(new QueryAE2CountC2SPacket(heldItem));
+            }
             int cached = AE2Integration.getCachedCount(heldItem);
             if (cached >= 0) {
                 fromNetwork.put(heldItem, cached);
             } else {
-                // No cached count yet — send a query packet to the server.
-                // Use optimistic assumption for this frame; next frame will have real data.
-                PacketHandler.sendToServer(new QueryAE2CountC2SPacket(heldItem));
+                // No answer yet: assume there is enough until the server replies.
                 fromNetwork.put(heldItem, Math.max(0, count - have));
             }
         }

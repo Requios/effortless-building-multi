@@ -150,7 +150,23 @@ public class AE2Integration {
     // ---- Server-synced count cache (client-side preview) -------------------
     // The server sends SyncAE2CountS2CPacket to populate this.
 
+    /** How long a synced count is used before asking the server again. */
+    private static final long COUNT_REFRESH_MS = 1000;
+
     private static final Map<Item, Integer> cachedCounts = new HashMap<>();
+    private static final Map<Item, Long> lastQueries = new HashMap<>();
+
+    /**
+     * Whether it is time to ask the server for the count of {@code item}: the first time, and then once
+     * per {@link #COUNT_REFRESH_MS}, because the network changes while building. Counts as asking.
+     */
+    public static boolean shouldQueryCount(Item item) {
+        long now = System.currentTimeMillis();
+        Long last = lastQueries.get(item);
+        if (last != null && now - last < COUNT_REFRESH_MS) return false;
+        lastQueries.put(item, now);
+        return true;
+    }
 
     /** Called on the client when SyncAE2CountS2CPacket arrives. */
     public static void setCachedCount(Item item, int count) {
