@@ -40,9 +40,9 @@
   "item.effortlessbuilding.muscles": "Muscles",
   "item.effortlessbuilding.elastic_hand": "Elastic Hand",
   "item.effortlessbuilding.building_techniques_book": "Building Techniques Book",
-  "item.effortlessbuilding.legacy.version3": "From version 3",
-  "item.effortlessbuilding.legacy.bag": "%s to take the blocks out",
-  "item.effortlessbuilding.legacy.bag_empty": "Empty. Replaced by the %s.",
+  "item.effortlessbuilding.legacy.bag_replaced": "No longer places blocks. Use the %s instead.",
+  "item.effortlessbuilding.legacy.bag": "%s to take your blocks out",
+  "item.effortlessbuilding.legacy.bag_empty": "This bag is empty",
   "item.effortlessbuilding.legacy.upgrade": "No longer does anything. Reach is now set in the %s.",
 
   "effortlessbuilding.mode.normal": "Disable",

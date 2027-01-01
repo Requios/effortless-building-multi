@@ -39,9 +39,9 @@
   "item.effortlessbuilding.muscles": "Spieren",
   "item.effortlessbuilding.elastic_hand": "Elastische hand",
   "item.effortlessbuilding.building_techniques_book": "Boek met bouwtechnieken",
-  "item.effortlessbuilding.legacy.version3": "Uit versie 3",
-  "item.effortlessbuilding.legacy.bag": "%s om de blokken eruit te halen",
-  "item.effortlessbuilding.legacy.bag_empty": "Leeg. Vervangen door: %s.",
+  "item.effortlessbuilding.legacy.bag_replaced": "Plaatst geen blokken meer. Gebruik in plaats daarvan: %s.",
+  "item.effortlessbuilding.legacy.bag": "%s om je blokken eruit te halen",
+  "item.effortlessbuilding.legacy.bag_empty": "Deze tas is leeg",
   "item.effortlessbuilding.legacy.upgrade": "Doet niets meer. Het bereik stel je nu in bij %s.",
 
   "effortlessbuilding.mode.normal": "Uitgeschakeld",

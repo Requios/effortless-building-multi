@@ -18,7 +18,6 @@ public class LegacyUpgradeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.effortlessbuilding.legacy.version3").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("item.effortlessbuilding.legacy.upgrade",
                 Component.translatable("effortlessbuilding.screen.server_config")).withStyle(ChatFormatting.GRAY));
     }

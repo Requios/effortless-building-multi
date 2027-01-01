@@ -39,9 +39,9 @@
   "item.effortlessbuilding.muscles": "Мускулы",
   "item.effortlessbuilding.elastic_hand": "Эластичная рука",
   "item.effortlessbuilding.building_techniques_book": "Книга строительных техник",
-  "item.effortlessbuilding.legacy.version3": "Из версии 3",
-  "item.effortlessbuilding.legacy.bag": "%s, чтобы забрать блоки",
-  "item.effortlessbuilding.legacy.bag_empty": "Пусто. Замена: %s.",
+  "item.effortlessbuilding.legacy.bag_replaced": "Больше не ставит блоки. Используйте вместо него: %s.",
+  "item.effortlessbuilding.legacy.bag": "%s, чтобы забрать свои блоки",
+  "item.effortlessbuilding.legacy.bag_empty": "Этот мешок пуст",
   "item.effortlessbuilding.legacy.upgrade": "Больше ничего не делает. Дальность теперь задаётся в разделе «%s».",
 
   "effortlessbuilding.mode.normal": "Отключено",

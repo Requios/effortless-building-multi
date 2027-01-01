@@ -99,10 +99,11 @@ public class LegacyBagItem extends Item {
             tooltip.add(Component.translatable("container.shulkerBox.more", items.size() - MAX_TOOLTIP_LINES)
                     .withStyle(ChatFormatting.ITALIC));
         }
-        tooltip.add(Component.translatable("item.effortlessbuilding.legacy.version3").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.effortlessbuilding.legacy.bag_replaced",
+                        Component.translatable("item.effortlessbuilding.randomizer_tool").withStyle(ChatFormatting.BLUE))
+                .withStyle(ChatFormatting.GRAY));
         tooltip.add((items.isEmpty()
-                ? Component.translatable("item.effortlessbuilding.legacy.bag_empty",
-                        Component.translatable("item.effortlessbuilding.randomizer_tool"))
+                ? Component.translatable("item.effortlessbuilding.legacy.bag_empty")
                 : Component.translatable("item.effortlessbuilding.legacy.bag",
                         Component.translatable("item.effortlessbuilding.randomizer_tool.right_click").withStyle(ChatFormatting.BLUE)))
                 .withStyle(ChatFormatting.GRAY));

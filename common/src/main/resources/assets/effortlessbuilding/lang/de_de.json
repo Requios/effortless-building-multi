@@ -39,9 +39,9 @@
   "item.effortlessbuilding.muscles": "Muskeln",
   "item.effortlessbuilding.elastic_hand": "Elastische Hand",
   "item.effortlessbuilding.building_techniques_book": "Buch der Bautechniken",
-  "item.effortlessbuilding.legacy.version3": "Aus Version 3",
-  "item.effortlessbuilding.legacy.bag": "%s, um die Blöcke herauszunehmen",
-  "item.effortlessbuilding.legacy.bag_empty": "Leer. Ersetzt durch: %s.",
+  "item.effortlessbuilding.legacy.bag_replaced": "Platziert keine Blöcke mehr. Benutze stattdessen: %s.",
+  "item.effortlessbuilding.legacy.bag": "%s, um deine Blöcke herauszunehmen",
+  "item.effortlessbuilding.legacy.bag_empty": "Dieser Beutel ist leer",
   "item.effortlessbuilding.legacy.upgrade": "Hat keine Funktion mehr. Die Reichweite findest du jetzt unter „%s“.",
 
   "effortlessbuilding.mode.normal": "Deaktiviert",

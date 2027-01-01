@@ -40,9 +40,9 @@
   "item.effortlessbuilding.muscles": "肌肉",
   "item.effortlessbuilding.elastic_hand": "弹力手",
   "item.effortlessbuilding.building_techniques_book": "建筑技巧书",
-  "item.effortlessbuilding.legacy.version3": "来自版本 3",
-  "item.effortlessbuilding.legacy.bag": "%s以取出方块",
-  "item.effortlessbuilding.legacy.bag_empty": "已空。已由%s取代。",
+  "item.effortlessbuilding.legacy.bag_replaced": "不再放置方块。请改用%s。",
+  "item.effortlessbuilding.legacy.bag": "%s以取出你的方块",
+  "item.effortlessbuilding.legacy.bag_empty": "这个袋子是空的",
   "item.effortlessbuilding.legacy.upgrade": "不再有任何作用。建造距离现在可在“%s”中设置。",
 
   "effortlessbuilding.mode.normal": "禁用",

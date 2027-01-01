@@ -39,9 +39,9 @@
   "item.effortlessbuilding.muscles": "Muscles",
   "item.effortlessbuilding.elastic_hand": "Main élastique",
   "item.effortlessbuilding.building_techniques_book": "Livre des techniques de construction",
-  "item.effortlessbuilding.legacy.version3": "De la version 3",
-  "item.effortlessbuilding.legacy.bag": "%s pour récupérer les blocs",
-  "item.effortlessbuilding.legacy.bag_empty": "Vide. Remplacé par : %s.",
+  "item.effortlessbuilding.legacy.bag_replaced": "Ne place plus de blocs. Utilisez à la place : %s.",
+  "item.effortlessbuilding.legacy.bag": "%s pour récupérer vos blocs",
+  "item.effortlessbuilding.legacy.bag_empty": "Ce sac est vide",
   "item.effortlessbuilding.legacy.upgrade": "N'a plus d'effet. La portée se règle désormais dans « %s ».",
 
   "effortlessbuilding.mode.normal": "Désactivé",
